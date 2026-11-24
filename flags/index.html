@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-title-fr="Drapeaux et capitales">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Tap a flag to hear the country and its capital city. A gentle world-flags game for little ones, in English and French.">
+    <title>Flags &amp; Capitals</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261029">
+    <script src="/assets/js/site-lang.js?v=20261028"></script>
+    <script src="/assets/js/kit.js?v=20261029"></script>
+    <style>
+        :root { --tint: #E2F1FF; }
+        .flags { width: 100%; max-width: 1080px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; padding-bottom: 24px; }
+        .card {
+            position: relative; border: 0; border-radius: 24px; background: #fff;
+            padding: 10px 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+            box-shadow: 0 5px 0 rgba(61,53,81,0.12); animation: kit-rise 0.45s backwards;
+            transition: transform 0.15s;
+        }
+        .card:active { transform: translateY(4px) scale(0.97); }
+        .flag { width: 100%; aspect-ratio: 3 / 2; display: block; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px rgba(61,53,81,0.12); }
+        .flag svg { width: 100%; height: 100%; display: block; }
+        .card .name { font-family: 'Fredoka One', system-ui, sans-serif; font-size: clamp(1rem, 3.4vw, 1.2rem); line-height: 1.15; text-align: center; }
+        .card .cap { font-weight: 800; font-size: 0.95rem; color: #6B5FD3; min-height: 1.2em; text-align: center; }
+        .card .cap:empty::before { content: '?'; opacity: 0.35; }
+        .card.playing { animation: wave 0.8s ease-in-out; }
+        @keyframes wave { 25% { transform: rotate(-4deg) scale(1.06); } 60% { transform: rotate(3deg) scale(1.04); } }
+
+        .big {
+            position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+            background: rgba(45,42,56,0.45); padding: 16px; animation: fade 0.2s;
+        }
+        .big[hidden] { display: none; }
+        .big-card {
+            width: min(92vw, 520px, 75vh); background: #fff; border-radius: 32px; padding: 20px 20px 22px; text-align: center;
+            box-shadow: 0 12px 0 rgba(61,53,81,0.18); animation: flip 0.55s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .big-card .flag { border-radius: 16px; animation: flutter 2.4s ease-in-out infinite; }
+        .big-card h2 { margin: 14px 0 4px; font-family: 'Fredoka One', system-ui, sans-serif; font-weight: 400; font-size: clamp(2rem, 8vw, 2.8rem); }
+        .big-card p { margin: 0; font-weight: 800; font-size: clamp(1.1rem, 4.4vw, 1.5rem); color: #6B5FD3; }
+        .big-card p b { font-family: 'Fredoka One', system-ui, sans-serif; font-weight: 400; font-size: 1.3em; color: #2D2A38; }
+        @keyframes flip { from { transform: perspective(800px) rotateY(80deg) scale(0.6); opacity: 0; } }
+        @keyframes flutter { 50% { transform: perspective(600px) rotateY(-6deg) rotateZ(1deg); } }
+        @keyframes fade { from { opacity: 0; } }
+        @media (max-width: 560px) { .flags { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+        @media (prefers-reduced-motion: reduce) { .big-card, .big-card .flag, .card.playing { animation: none; } }
+    </style>
+</head>
+<body>
+    <main class="kit-screen" id="start">
+        <h1 class="kit-title" style="--title-shadow:#4FB8FF"><span class="bob" data-fr="Drapeaux">Flags</span> <span class="bob" style="animation-delay:-1.3s" data-fr="et capitales">&amp; Capitals</span></h1>
+        <p class="kit-sub" data-fr="Touche un drapeau pour entendre le pays et sa capitale !">Tap a flag to hear the country and its capital!</p>
+        <div class="flags" id="flags"></div>
+    </main>
+    <div class="big" id="big" hidden><div class="big-card" id="big-card"></div></div>
+    <script>
+    (function () {
+        'use strict';
+        const { T, $, sfx, say } = Kit;
+        const NBSP = ' ';
+
+        // ---------- Flags, drawn by hand (flag emojis show as letters on Windows) ----------
+        const R = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+        const H3 = (a, b, c) => R(0, 0, 60, 40, b) + R(0, 0, 60, 13.34, a) + R(0, 26.66, 60, 13.34, c);
+        const V3 = (a, b, c) => R(0, 0, 60, 40, b) + R(0, 0, 20, 40, a) + R(40, 0, 20, 40, c);
+        const C = (x, y, r, c, extra = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${extra}/>`;
+        function star(cx, cy, r, c, rot = 0) {
+            const p = [];
+            for (let i = 0; i < 10; i++) {
+                const a = (i * 36 - 90 + rot) * Math.PI / 180, rr = i % 2 ? r * 0.4 : r;
+                p.push((cx + Math.cos(a) * rr).toFixed(2) + ',' + (cy + Math.sin(a) * rr).toFixed(2));
+            }
+            return `<polygon points="${p.join(' ')}" fill="${c}"/>`;
+        }
+        const MAPLE = 'M50 5 L56 20 L64 15 L61 37 L74 27 L77 34 L90 31 L86 45 L93 48 L72 64 L75 72 L53 69 L53 92 L47 92 L47 69 L25 72 L28 64 L7 48 L14 45 L10 31 L23 34 L26 27 L39 37 L36 15 L44 20 Z';
+        const UNION = (w, h) => {
+            // Union flag drawn in a w x h box at the origin.
+            const t = Math.min(w, h);
+            return R(0, 0, w, h, '#012169') +
+                `<path d="M0 0 L${w} ${h} M${w} 0 L0 ${h}" stroke="#fff" stroke-width="${t * 0.2}"/>` +
+                `<path d="M0 0 L${w} ${h} M${w} 0 L0 ${h}" stroke="#C8102E" stroke-width="${t * 0.07}"/>` +
+                R(w / 2 - t * 0.17, 0, t * 0.34, h, '#fff') + R(0, h / 2 - t * 0.17, w, t * 0.34, '#fff') +
+                R(w / 2 - t * 0.1, 0, t * 0.2, h, '#C8102E') + R(0, h / 2 - t * 0.1, w, t * 0.2, '#C8102E');
+        };
+        function usa() {
+            let s = '';
+            for (let i = 0; i < 13; i++) s += R(0, i * 40 / 13, 60, 40 / 13 + 0.05, i % 2 ? '#fff' : '#B22234');
+            s += R(0, 0, 26, 40 * 7 / 13, '#3C3B6E');
+            for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) s += star(2.6 + c * 4.2 + (r % 2) * 1.2, 2.6 + r * 4.1, 1.1, '#fff');
+            return s;
+        }
+        function greece() {
+            let s = '';
+            for (let i = 0; i < 9; i++) s += R(0, i * 40 / 9, 60, 40 / 9 + 0.05, i % 2 ? '#fff' : '#0D5EAF');
+            s += R(0, 0, 22.2, 22.2, '#0D5EAF') + R(8.9, 0, 4.44, 22.2, '#fff') + R(0, 8.9, 22.2, 4.44, '#fff');
+            return s;
+        }
+        function korea() {
+            const bar = (x, y, rot, pattern) => {
+                // pattern: three bars, each 1 = full, 0 = broken
+                let g = '';
+                pattern.forEach((full, i) => {
+                    const yy = -3 + i * 2.4;
+                    g += full ? R(-4, yy, 8, 1.5, '#000') : R(-4, yy, 3.5, 1.5, '#000') + R(0.5, yy, 3.5, 1.5, '#000');
+                });
+                return `<g transform="translate(${x} ${y}) rotate(${rot})">${g}</g>`;
+            };
+            return R(0, 0, 60, 40, '#fff') +
+                `<g transform="rotate(33.7 30 20)"><path d="M20 20 A10 10 0 0 1 40 20 Z" fill="#CD2E3A"/><path d="M20 20 A10 10 0 0 0 40 20 Z" fill="#0047A0"/>` +
+                C(25, 20, 5, '#CD2E3A') + C(35, 20, 5, '#0047A0') + '</g>' +
+                bar(14, 9, -56.3, [1, 1, 1]) + bar(46, 31, -56.3, [0, 0, 0]) + bar(46, 9, 56.3, [1, 0, 1]) + bar(14, 31, 56.3, [0, 1, 0]);
+        }
+        const SVG = {
+            ca: R(0, 0, 60, 40, '#fff') + R(0, 0, 15, 40, '#D52B1E') + R(45, 0, 15, 40, '#D52B1E') + `<path d="${MAPLE}" fill="#D52B1E" transform="translate(18 7.5) scale(0.24)"/>`,
+            us: usa(),
+            mx: V3('#006847', '#fff', '#CE1126') + C(30, 20, 5, '#8C5A2B') + C(30, 21, 3.2, '#4E8A3E'),
+            br: R(0, 0, 60, 40, '#009C3B') + '<polygon points="30,4 56,20 30,36 4,20" fill="#FFDF00"/>' + C(30, 20, 8.5, '#002776') +
+                '<path d="M22 18.5 Q30 16 38.3 22" stroke="#fff" stroke-width="1.6" fill="none"/>',
+            ar: H3('#74ACDF', '#fff', '#74ACDF') + C(30, 20, 4, '#F6B40E', 'stroke="#85340A" stroke-width="0.4"'),
+            fr: V3('#0055A4', '#fff', '#EF4135'),
+            gb: UNION(60, 40),
+            it: V3('#009246', '#fff', '#CE2B37'),
+            es: R(0, 0, 60, 40, '#AA151B') + R(0, 10, 60, 20, '#F1BF00') + R(14, 15, 6, 10, '#AA151B') + R(15.2, 16.2, 3.6, 3.8, '#F1BF00'),
+            de: H3('#000', '#DD0000', '#FFCE00'),
+            pt: R(0, 0, 60, 40, '#FF0000') + R(0, 0, 24, 40, '#006600') + C(24, 20, 7, '#FFCC00') + C(24, 20, 4.6, '#fff', 'stroke="#FF0000" stroke-width="1.8"'),
+            gr: greece(),
+            lb: R(0, 0, 60, 40, '#fff') + R(0, 0, 60, 10, '#ED1C24') + R(0, 30, 60, 10, '#ED1C24') +
+                '<polygon points="30,11 37,18 34,18 39.5,23.5 35,23.5 41,29 19,29 25,23.5 20.5,23.5 26,18 23,18" fill="#00A651"/>' + R(29, 28, 2, 2.5, '#00A651'),
+            eg: H3('#CE1126', '#fff', '#000') + '<path d="M30 15 L33.5 18 L33 24 L30 26 L27 24 L26.5 18 Z" fill="#C09300"/>',
+            ma: R(0, 0, 60, 40, '#C1272D') + (() => {
+                const p = [];
+                for (let i = 0; i < 5; i++) { const a = (i * 144 - 90) * Math.PI / 180; p.push((30 + Math.cos(a) * 9).toFixed(2) + ',' + (20.5 + Math.sin(a) * 9).toFixed(2)); }
+                return `<polygon points="${p.join(' ')}" fill="none" stroke="#006233" stroke-width="1.6" stroke-linejoin="miter"/>`;
+            })(),
+            ng: V3('#008751', '#fff', '#008751'),
+            za: R(0, 0, 60, 20, '#E03C31') + R(0, 20, 60, 20, '#001489') +
+                '<path d="M0 0 L22 20 L0 40 M22 20 L60 20" stroke="#fff" stroke-width="13.3" fill="none"/>' +
+                '<path d="M0 0 L22 20 L0 40 M22 20 L60 20" stroke="#007749" stroke-width="8" fill="none"/>' +
+                '<polygon points="0,5 16.5,20 0,35" fill="#FFB81C"/><polygon points="0,8.5 12.6,20 0,31.5" fill="#000"/>',
+            in: H3('#FF9933', '#fff', '#138808') + C(30, 20, 5, 'none', 'stroke="#000080" stroke-width="0.9"') + C(30, 20, 1, '#000080') +
+                Array.from({ length: 12 }, (_, i) => `<line x1="30" y1="20" x2="${(30 + Math.cos(i * Math.PI / 6) * 5).toFixed(2)}" y2="${(20 + Math.sin(i * Math.PI / 6) * 5).toFixed(2)}" stroke="#000080" stroke-width="0.4"/>`).join(''),
+            cn: R(0, 0, 60, 40, '#EE1C25') + star(10, 10, 6, '#FFFF00') + star(20, 4, 2, '#FFFF00', 20) + star(24, 8, 2, '#FFFF00', 45) + star(24, 14, 2, '#FFFF00', 0) + star(20, 18, 2, '#FFFF00', 20),
+            jp: R(0, 0, 60, 40, '#fff') + C(30, 20, 12, '#BC002D'),
+            kr: korea(),
+            ph: R(0, 0, 60, 20, '#0038A8') + R(0, 20, 60, 20, '#CE1126') + '<polygon points="0,0 34.6,20 0,40" fill="#fff"/>' +
+                C(11, 20, 3.6, '#FCD116') + Array.from({ length: 8 }, (_, i) => `<line x1="11" y1="20" x2="${(11 + Math.cos(i * Math.PI / 4) * 6.5).toFixed(2)}" y2="${(20 + Math.sin(i * Math.PI / 4) * 6.5).toFixed(2)}" stroke="#FCD116" stroke-width="1.2"/>`).join('') +
+                star(3.5, 5, 1.6, '#FCD116') + star(3.5, 35, 1.6, '#FCD116') + star(28, 20, 1.6, '#FCD116'),
+            au: R(0, 0, 60, 40, '#012169') + UNION(30, 20) + star(15, 30.5, 4.2, '#fff') + star(45, 32, 2.2, '#fff') + star(39, 18, 2.2, '#fff') + star(45, 8, 2.2, '#fff') + star(51, 16, 2.2, '#fff') + star(48, 22, 1.2, '#fff'),
+            tr: R(0, 0, 60, 40, '#E30A17') + C(22, 20, 10, '#fff') + C(24.5, 20, 8, '#E30A17') + star(35, 20, 4.4, '#fff', -18)
+        };
+        const svgOf = id => `<svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true">${SVG[id]}</svg>`;
+
+        // name: [English, French (no article), French with article], capital: [English, French]
+        const F = (id, en, fr, frThe, capEn, capFr) => ({ id, en, fr, frThe, capEn, capFr });
+        const COUNTRIES = [
+            F('ca', 'Canada', 'Canada', 'Le Canada', 'Ottawa', 'Ottawa'),
+            F('us', 'United States', 'États-Unis', 'Les États-Unis', 'Washington, D.C.', 'Washington'),
+            F('mx', 'Mexico', 'Mexique', 'Le Mexique', 'Mexico City', 'Mexico'),
+            F('br', 'Brazil', 'Brésil', 'Le Brésil', 'Brasília', 'Brasília'),
+            F('ar', 'Argentina', 'Argentine', "L'Argentine", 'Buenos Aires', 'Buenos Aires'),
+            F('fr', 'France', 'France', 'La France', 'Paris', 'Paris'),
+            F('gb', 'United Kingdom', 'Royaume-Uni', 'Le Royaume-Uni', 'London', 'Londres'),
+            F('it', 'Italy', 'Italie', "L'Italie", 'Rome', 'Rome'),
+            F('es', 'Spain', 'Espagne', "L'Espagne", 'Madrid', 'Madrid'),
+            F('de', 'Germany', 'Allemagne', "L'Allemagne", 'Berlin', 'Berlin'),
+            F('pt', 'Portugal', 'Portugal', 'Le Portugal', 'Lisbon', 'Lisbonne'),
+            F('gr', 'Greece', 'Grèce', 'La Grèce', 'Athens', 'Athènes'),
+            F('lb', 'Lebanon', 'Liban', 'Le Liban', 'Beirut', 'Beyrouth'),
+            F('eg', 'Egypt', 'Égypte', "L'Égypte", 'Cairo', 'Le Caire'),
+            F('ma', 'Morocco', 'Maroc', 'Le Maroc', 'Rabat', 'Rabat'),
+            F('ng', 'Nigeria', 'Nigeria', 'Le Nigeria', 'Abuja', 'Abuja'),
+            F('za', 'South Africa', 'Afrique du Sud', "L'Afrique du Sud", 'Pretoria', 'Pretoria'),
+            F('in', 'India', 'Inde', "L'Inde", 'New Delhi', 'New Delhi'),
+            F('cn', 'China', 'Chine', 'La Chine', 'Beijing', 'Pékin'),
+            F('jp', 'Japan', 'Japon', 'Le Japon', 'Tokyo', 'Tokyo'),
+            F('kr', 'South Korea', 'Corée du Sud', 'La Corée du Sud', 'Seoul', 'Séoul'),
+            F('ph', 'Philippines', 'Philippines', 'Les Philippines', 'Manila', 'Manille'),
+            F('au', 'Australia', 'Australie', "L'Australie", 'Canberra', 'Canberra'),
+            F('tr', 'Turkey', 'Turquie', 'La Turquie', 'Ankara', 'Ankara')
+        ];
+        const nameOf = c => T(c.en, c.fr);
+        const capOf = c => T(c.capEn, c.capFr);
+        const seen = new Set();
+
+        function render() {
+            $('#flags').innerHTML = COUNTRIES.map((c, i) =>
+                `<button type="button" class="card" data-i="${i}" style="animation-delay:${i * 0.025}s" aria-label="${nameOf(c)}">
+                    <span class="flag">${svgOf(c.id)}</span>
+                    <span class="name">${nameOf(c)}</span>
+                    <span class="cap">${seen.has(c.id) ? '⭐ ' + capOf(c) : ''}</span>
+                </button>`).join('');
+        }
+
+        let closeTimer = 0, current = null;
+        function showBig(c) {
+            current = c;
+            $('#big-card').innerHTML = `<span class="flag">${svgOf(c.id)}</span><h2>${nameOf(c)}</h2>
+                <p>${T('The capital is', `La capitale est`)}<br><b>${capOf(c)}</b></p>`;
+            $('#big').hidden = false;
+            clearTimeout(closeTimer);
+            closeTimer = setTimeout(hideBig, 6000);
+        }
+        function hideBig() { $('#big').hidden = true; current = null; clearTimeout(closeTimer); }
+        $('#big').addEventListener('click', () => { sfx.pop(); hideBig(); });
+
+        $('#flags').addEventListener('click', e => {
+            const btn = e.target.closest('.card');
+            if (!btn) return;
+            const c = COUNTRIES[Number(btn.dataset.i)];
+            seen.add(c.id);
+            btn.querySelector('.cap').textContent = '⭐ ' + capOf(c);
+            btn.classList.remove('playing'); void btn.offsetWidth; btn.classList.add('playing');
+            sfx.sparkle();
+            Kit.burstFrom(btn, ['#FFD54A', '#4FB8FF', '#FF6B8B', '#fff'], 26, 0.9);
+            showBig(c);
+            Kit.hush();
+            say(`${c.en}! The capital is ${c.capEn}!`, `${c.frThe}${NBSP}! La capitale est ${c.capFr}${NBSP}!`);
+            if (seen.size === COUNTRIES.length) {
+                seen.add('__all');
+                Kit.later(() => { Kit.confetti(120); sfx.fanfare(); say('Wow! You found every flag!', `Bravo${NBSP}! Tu as trouvé tous les drapeaux${NBSP}!`); }, 3500);
+            }
+        });
+
+        Kit.topbar();
+        Kit.onLang(() => { render(); if (current) showBig(current); });
+        render();
+        Kit.later(() => say('Tap a flag!', `Touche un drapeau${NBSP}!`), 600);
+    }());
+    </script>
+</body>
+</html>

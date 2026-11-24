@@ -41,6 +41,7 @@ with its own `index.html`, so its address is `https://ba-by.ca/<folder>/`.
 | Rooftop Santa | `/rooftopsanta/` | Run the snowy rooftops and grab presents (see below) |
 | Bunny Hop | `/bunny-hop/` | Endless meadow run: tap to hop over mushrooms and snails (see below) |
 | Melody Tiles | `/melody-tiles/` | Tap falling tiles to play songs: Easy and Challenge (see below) |
+| Flags & Capitals | `/flags/` | Tap one of 24 hand-drawn flags to hear the country and its capital (EN/FR) |
 | Fruit Slice | `/fruit-slice/` | Swipe to slice flying fruit: Fruit Rush and Picnic (see below) |
 | Tetris (Stacky Smiles) | `/tetris/` | Stack the smiley blocks to make lines, 6 levels (see below) |
 
@@ -60,7 +61,7 @@ ba-by/
 │  └─ badges1/         → Badge/reward icons used by Bubble Hero
 ├─ abc/  colors/  numbers/  shapes/  sounds/  animals/  puzzles/  keyboard-letter/
 ├─ animal-wash/  car-garage/  tiny-garden/  finger-paint/
-└─ bubbles/  rooftoprush/  rooftopsanta/  tetris/  fruit-slice/  melody-tiles/  bunny-hop/
+└─ bubbles/  rooftoprush/  rooftopsanta/  tetris/  fruit-slice/  melody-tiles/  flags/  bunny-hop/
 ```
 
 Each game is one `index.html` built on the shared kit. `numbers/` and `sounds/` also have
