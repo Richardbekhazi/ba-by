@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261029">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261207">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261029"></script>
+    <script src="/assets/js/kit.js?v=20261207"></script>
     <style>
         :root { --tint: #E4F6DF; }
         .habitat {
@@ -140,8 +140,13 @@
         }
 
         const start = $('#start'), world = $('#world'), quiz = $('#quiz');
-        Kit.topbar({ onBack: () => goStart() });
-        function goStart() { Kit.show(start, { back: false }); Kit.tint('#E4F6DF'); renderBadge(); }
+        Kit.topbar();
+        const modeBar = Kit.modes([
+            { id: 'farm', ico: '🐮', en: 'Farm', fr: 'Ferme',   color: '#4CC26A', onSelect: () => openWorld('farm') },
+            { id: 'wild', ico: '🦁', en: 'Wild', fr: 'Sauvage', color: '#FF9F43', onSelect: () => openWorld('wild') },
+            { id: 'far',  ico: '🐫', en: 'Far',  fr: 'Loin',    color: '#A66BFF', onSelect: () => openWorld('far') },
+            { id: 'quiz', ico: '🎧', en: 'Quiz', fr: 'Quiz',    color: '#4FB8FF', onSelect: openQuiz }
+        ]);
         Kit.onLeave(world, stopSound);
         Kit.onLeave(quiz, stopSound);
 
@@ -172,7 +177,8 @@
         });
         function openWorld(id) {
             currentWorld = id;
-            Kit.show(world);
+            modeBar.set(id);
+            Kit.show(world, { back: false });
             Kit.tint(WORLDS[id].tint);
             renderWorld();
             say(`Welcome to ${WORLDS[id].name[0].toLowerCase()}! Tap an animal!`, `Bienvenue${NBSP}: ${WORLDS[id].name[1].toLowerCase()}${NBSP}! Touche un animal${NBSP}!`);
@@ -240,14 +246,9 @@
             Kit.later(newQuiz, wait);
         });
         $('#quiz-ear').addEventListener('click', () => { if (answer) listen(); });
-        function openQuiz() { Kit.show(quiz); Kit.tint('#E2F1FF'); quizWon = 0; newQuiz(); }
+        function openQuiz() { modeBar.set('quiz'); Kit.show(quiz, { back: false }); Kit.tint('#E2F1FF'); quizWon = 0; newQuiz(); }
 
-        // ---------------- START ----------------
-        function renderBadge() { $('#quiz-badge').textContent = T(`Level ${quizLevel + 1}`, `Niv. ${quizLevel + 1}`); }
-        document.querySelectorAll('[data-world]').forEach(b => b.addEventListener('click', () => { sfx.pop(); openWorld(b.dataset.world); }));
-        $('#go-quiz').addEventListener('click', () => { sfx.pop(); openQuiz(); });
         Kit.onLang(() => {
-            renderBadge();
             if (!world.hidden) renderWorld();
             if (!quiz.hidden) $('#choices').querySelectorAll('.animal').forEach(b => {
                 const a = $('#choices')._choices.find(x => x.file === b.dataset.file);
@@ -255,7 +256,7 @@
                 b.setAttribute('aria-label', nameOf(a));
             });
         });
-        goStart();
+        openWorld('farm');
     }());
     </script>
 </body>

@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261029">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261207">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261029"></script>
+    <script src="/assets/js/kit.js?v=20261207"></script>
     <style>
         :root { --tint: #D8F3C4; }
         .hop-row { display: flex; gap: 10px; align-items: flex-end; font-size: clamp(2.4rem, 9vw, 3.6rem); }
@@ -132,7 +132,11 @@
         // The backdrop (sky, hills, path) never moves, so it is painted once on its own canvas and reused.
         const bg = document.createElement('canvas'), bgx = bg.getContext('2d');
         let ctx = view, bgKey = '';
-        Kit.topbar({ onBack: () => goStart() });
+        Kit.topbar();
+        const modeBar = Kit.modes([
+            { id: 'cozy',   ico: '🌼', en: 'Stroll', fr: 'Balade', color: '#4CC26A', onSelect: () => startRound('cozy') },
+            { id: 'speedy', ico: '⚡', en: 'Dash',   fr: 'Course', color: '#FF9F43', onSelect: () => startRound('speedy') }
+        ]);
 
         const bestKey = m => `hop-best-${m}`;
         const getBest = m => Number(Kit.store.get(bestKey(m), 0)) || 0;
@@ -605,10 +609,10 @@
                 <div class="big">🥕 ${score}</div>
                 <div class="row">
                     <button type="button" id="resume" style="--c:var(--orange);--cd:var(--orange-d)">${T('Keep going', 'Continuer')}</button>
-                    <button type="button" id="menu" style="--c:var(--blue);--cd:var(--blue-d)">${T('Menu', 'Menu')}</button>
+                    <button type="button" id="restart" style="--c:var(--blue);--cd:var(--blue-d)">${T('Start over', 'Recommencer')}</button>
                 </div></div>`;
             $('#resume').addEventListener('click', resume);
-            $('#menu').addEventListener('click', () => goStart());
+            $('#restart').addEventListener('click', () => startRound(mode));
             $('#resume').focus();
         }
         function resume() {
@@ -624,7 +628,8 @@
         // ---------- Rounds ----------
         function startRound(m) {
             mode = m; cfg = MODES[m];
-            Kit.show(play);
+            modeBar.set(m);
+            Kit.show(play, { back: false });
             resize();
             calm = Kit.reduceMotion();
             obstacles = []; knocked = []; carrots = []; parts = []; popups = [];
@@ -659,30 +664,23 @@
             Kit.later(() => showResults(isBest, Math.max(best, score)), 900);
         }
         function showResults(isBest, best) {
+            const other = mode === 'cozy' ? 'speedy' : 'cozy';
+            const otherLabel = other === 'speedy' ? T('⚡ Dash', '⚡ Course') : T('🌼 Stroll', '🌼 Balade');
             $('#results-slot').innerHTML = `<div class="results" role="dialog" aria-label="${T('Results', 'Résultats')}">
                 <h2>${T('Great hopping!', `Bien sauté${NBSP}!`)}</h2>
                 <div class="big">🥕 ${score}</div>
                 ${isBest ? `<p class="new-best">${T('New best score! 🏆', `Nouveau record${NBSP}! 🏆`)}</p>` : `<p>${T(`Best: ${best}`, `Record${NBSP}: ${best}`)}</p>`}
                 <div class="row">
                     <button type="button" id="again" style="--c:var(--orange);--cd:var(--orange-d)">${T('Play again', 'Rejouer')}</button>
-                    <button type="button" id="menu" style="--c:var(--blue);--cd:var(--blue-d)">${T('Menu', 'Menu')}</button>
+                    <button type="button" id="swap-mode" style="--c:var(--green);--cd:var(--green-d)">${otherLabel}</button>
                 </div></div>`;
             $('#again').addEventListener('click', () => startRound(mode));
-            $('#menu').addEventListener('click', () => goStart());
+            $('#swap-mode').addEventListener('click', () => startRound(other));
             if (isBest) { Kit.confetti(); say(`New best score! ${score}!`, `Nouveau record${NBSP}! ${score}${NBSP}!`); }
             else say(`You got ${score}!`, `Tu as ${score}${NBSP}!`);
             $('#again').focus();
         }
         Kit.onLeave(play, () => { running = false; paused = false; ending = false; cancelAnimationFrame(raf); });
-
-        function goStart() {
-            Kit.show(start, { back: false });
-            for (const m of ['cozy', 'speedy']) {
-                const el = $(`#${m}-best`), b = getBest(m);
-                el.textContent = b ? `🏆 ${b}` : '';
-                el.hidden = !b;
-            }
-        }
 
         // ---------- Controls ----------
         board.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
@@ -699,14 +697,12 @@
         });
         window.addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') release(); });
 
-        $('#go-cozy').addEventListener('click', () => startRound('cozy'));
-        $('#go-speedy').addEventListener('click', () => startRound('speedy'));
         window.addEventListener('resize', () => { if (!play.hidden) resize(); });
         $('#pause').addEventListener('click', pause);
         // Looking away (another tab or app) pauses the run, so nothing is lost.
         document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else last = performance.now(); });
-        Kit.onLang(() => { if (!start.hidden) goStart(); });
-        goStart();
+        Kit.onLang(() => { if (!play.hidden) $('#best').textContent = T(`Best: ${getBest(mode)}`, `Record${NBSP}: ${getBest(mode)}`); });
+        startRound('cozy');
     }());
     </script>
 </body>

@@ -14,15 +14,13 @@ with its own `index.html`, so its address is `https://ba-by.ca/<folder>/`.
 
 | Game | Folder | What it is |
 | --- | --- | --- |
-| ABC Time | `/abc/` | Meet the letters, find the picture and pop letter balloons (see below) |
-| Colors | `/colors/` | Jelly colour friends: meet, find, mix and paint a picture (see below) |
-| Numbers | `/numbers/` | Play (tap numbers for a burst of fun), Count and Feed (see below) |
-| Shapes | `/shapes/` | Pop the shapes |
-| Music Box | `/sounds/` | Real instruments, a rainbow xylophone with songs, an animal choir |
+| ABC Time | `/abc/` | Pop letter balloons, meet the letters and find the picture (see below) |
+| Colors | `/colors/` | Paint a picture, mix colors, meet and find jelly colour friends (see below) |
+| Numbers | `/numbers/` | Feed the animals, Play (tap numbers for a burst of fun) and Count (see below) |
+| Music Box | `/sounds/` | Rainbow xylophone with songs, real instruments and an animal choir |
 | Animal Safari | `/animals/` | Farm, wild and faraway animals with real sounds, plus a listening game |
 | Flags & Capitals | `/flags/` | Tap one of 24 hand-drawn flags or countries on the world map to hear the country and its capital (EN/FR) |
 | Puzzles | `/puzzles/` | Shape puzzles (12 levels) and picture puzzles (see below) |
-| Key Letter | `/keyboard-letter/` | Press a key on the keyboard, meet the letter |
 
 ### 🫶 Gentle Play
 
@@ -58,7 +56,7 @@ ba-by/
 │  ├─ js/kit.js        → Shared sound, voice, screens, levels and celebrations (window.Kit)
 │  ├─ js/site-lang.js  → English / French for the whole site
 │  └─ badges1/         → Badge/reward icons used by Bubble Hero
-├─ abc/  colors/  numbers/  shapes/  sounds/  animals/  flags/  puzzles/  keyboard-letter/
+├─ abc/  colors/  numbers/  sounds/  animals/  flags/  puzzles/
 ├─ animal-wash/  car-garage/  tiny-garden/  finger-paint/
 └─ bubbles/  rooftoprush/  rooftopsanta/  tetris/  fruit-slice/  melody-tiles/  bunny-hop/
 ```
@@ -102,7 +100,7 @@ publishes the changes at https://ba-by.ca.
 
 ## ✨ Features
 
-- Baby-friendly UI (large icons, big buttons, picture choices that need no reading)
+- Baby-friendly UI (large icons, big buttons, 1-tap instant play with no intermediate menu screens)
 - Homepage with a bouncy colour logo, sun, clouds and hills; games grouped into
   Learn, Gentle Play and Action sections with jump links and age hints
 - "Play again" shortcut on the homepage for the last game played

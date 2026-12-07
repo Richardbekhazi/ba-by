@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261029">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261207">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261029"></script>
+    <script src="/assets/js/kit.js?v=20261207"></script>
     <style>
         :root { --tint: #FFE3EC; }
 
@@ -266,8 +266,12 @@
         const article = item => item.art || '';
 
         const start = $('#start'), meet = $('#meet'), find = $('#find'), pop = $('#pop');
-        Kit.topbar({ onBack: () => goStart() });
-        function goStart() { Kit.show(start, { back: false }); renderBadges(); }
+        Kit.topbar();
+        const modeBar = Kit.modes([
+            { id: 'pop',  ico: '🎈', en: 'Balloons', fr: 'Ballons', color: '#FFB627', onSelect: openPop },
+            { id: 'meet', ico: '🔤', en: 'Letters',  fr: 'Lettres', color: '#FF6B8B', onSelect: openMeet },
+            { id: 'find', ico: '🔍', en: 'Find',     fr: 'Trouve',  color: '#4FB8FF', onSelect: openFind }
+        ]);
 
         // ---------------- 🔤 MEET THE LETTERS ----------------
         // One letter at a time, A to Z: the big letter on top and its picture friends below.
@@ -349,7 +353,8 @@
             if (/^[A-Z]$/.test(L)) showLetter(L, true);
         });
         function openMeet() {
-            Kit.show(meet);
+            modeBar.set('meet');
+            Kit.show(meet, { back: false });
             showLetter(meetL, true);
         }
 
@@ -443,7 +448,7 @@
         });
         $('#find-say').addEventListener('click', () => target && sayFind());
         $('#find-block').addEventListener('click', () => { Kit.bounce($('#find-block')); Kit.sfx.boing(noteOf(targetL)); say(targetL, targetL); });
-        function openFind() { Kit.show(find); findWon = 0; newFind(); }
+        function openFind() { modeBar.set('find'); Kit.show(find, { back: false }); findWon = 0; newFind(); }
 
         // ---------------- 🎈 LETTER BALLOONS ----------------
         // Free play: balloons float up all over the screen; pop any one and it says its letter.
@@ -495,30 +500,22 @@
             Kit.later(spawnBalloon, 400);
         });
         function openPop() {
-            Kit.show(pop);
+            modeBar.set('pop');
+            Kit.show(pop, { back: false });
+            Kit.tint('#DFF3FF');
             sky.innerHTML = '';
             sky.style.setProperty('--sky-h', `${sky.clientHeight || 600}px`);
-            for (let i = 0; i < 3; i++) Kit.later(spawnBalloon, i * 350);
+            for (let i = 0; i < 4; i++) Kit.later(spawnBalloon, i * 280);
             popLoop();
         }
         Kit.onLeave(pop, () => { clearTimeout(popTimer); sky.innerHTML = ''; });
         window.addEventListener('resize', () => sky.style.setProperty('--sky-h', `${sky.clientHeight || 600}px`));
 
-        // ---------------- START ----------------
-        function renderBadges() {
-            $('#find-badge').textContent = T(`Level ${findLevel + 1}`, `Niv. ${findLevel + 1}`);
-            Kit.tint('#FFE3EC');
-        }
-        $('#go-meet').addEventListener('click', () => { Kit.sfx.pop(); openMeet(); });
-        $('#go-find').addEventListener('click', () => { Kit.sfx.pop(); openFind(); });
-        $('#go-pop').addEventListener('click', () => { Kit.sfx.pop(); openPop(); });
-
         Kit.onLang(() => {
-            renderBadges();
             if (!meet.hidden) showLetter(meetL, false);
             if (!find.hidden && !findLocked) newFind(targetL);
         });
-        goStart();
+        openPop();
     }());
     </script>
 </body>

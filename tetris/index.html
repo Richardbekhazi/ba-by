@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261029">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261207">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261029"></script>
+    <script src="/assets/js/kit.js?v=20261207"></script>
     <style>
         :root { --tint: #E6E0FF; }
         .title-art { width: min(320px, 80vw); height: 120px; }
@@ -126,7 +126,11 @@
 
         const start = $('#start'), pick = $('#pick'), game = $('#game');
         const board = $('#board'), ctx = board.getContext('2d'), nextCv = $('#next'), nextCtx = nextCv.getContext('2d');
-        Kit.topbar({ onBack: () => goStart() });
+        Kit.topbar();
+        const modeBar = Kit.modes([
+            { id: 'game', ico: '🧱', en: 'Play',   fr: 'Jouer',   color: '#9B6CF0', onSelect: () => play(level) },
+            { id: 'pick', ico: '🔢', en: 'Levels', fr: 'Niveaux', color: '#FF9F43', onSelect: openPick }
+        ]);
 
         // ---------- Smiley jelly blocks ----------
         function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -396,7 +400,8 @@
             level = n;
             lines = 0; busy = false; bag = []; nextId = null; grid = emptyGrid(); piece = null;
             save();
-            Kit.show(game);
+            modeBar.set('game');
+            Kit.show(game, { back: false });
             applyLevelLook();
             resize();
             renderHud();
@@ -407,33 +412,20 @@
             say(`Level ${level + 1}! Stack the blocks!`, `Niveau ${level + 1}${NBSP}! Empile les blocs${NBSP}!`);
         }
         Kit.onLeave(game, () => { running = false; piece = null; busy = false; });
-        function goStart() { Kit.show(start, { back: false }); Kit.tint('#E6E0FF'); $('#play-badge').textContent = T(`Level ${level + 1}`, `Niv. ${level + 1}`); drawTitle(); }
         function openPick() {
-            if (cleared === 0) { Kit.bounce($('#go-pick'), 'wobble'); sfx.oops(); say('Finish level 1 first!', `Termine le niveau 1 d'abord${NBSP}!`); return; }
-            Kit.show(pick);
+            modeBar.set('pick');
+            Kit.show(pick, { back: false });
+            Kit.tint('#E6E0FF');
             Kit.picker($('#picker'), { count: LEVELS.length, open: n => n <= cleared, onPick: play });
         }
-        function drawTitle() {
-            const art = $('#title-art'), r = art.getBoundingClientRect();
-            if (!r.width) return;
-            const d = Math.min(window.devicePixelRatio || 1, 2);
-            art.width = r.width * d; art.height = r.height * d;
-            const c = art.getContext('2d');
-            c.setTransform(d, 0, 0, d, 0, 0);
-            const s = r.height / 3, ox = (r.width - s * 8) / 2;
-            const put = (id, cells, x, y) => cells.forEach((row, rr2) => row.forEach((v, col) => { if (v) block(c, ox + (x + col) * s, (y + rr2) * s, s, SHAPES[id].c, SHAPES[id].cd, 'happy'); }));
-            put('L', [[1, 0], [1, 0], [1, 1]], 0, 0); put('O', SHAPES.O.cells, 2, 1); put('T', [[1, 1, 1], [0, 1, 0]], 4, 1); put('dot', [[1]], 7, 2); put('duo', [[1, 1]], 4, 0);
-        }
-        $('#go-play').addEventListener('click', () => { sfx.pop(); play(level); });
-        $('#go-pick').addEventListener('click', openPick);
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) running = false;
             else if (!game.hidden && !running) { running = true; lastTime = 0; requestAnimationFrame(loop); }
         });
         let rt = 0;
-        window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { resize(); if (!start.hidden) drawTitle(); }, 80); });
-        Kit.onLang(() => { if (!game.hidden) renderHud(); if (!start.hidden) $('#play-badge').textContent = T(`Level ${level + 1}`, `Niv. ${level + 1}`); });
-        goStart();
+        window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!game.hidden) resize(); }, 80); });
+        Kit.onLang(() => { if (!game.hidden) renderHud(); if (!pick.hidden) openPick(); });
+        play(level);
     }());
     </script>
 </body>

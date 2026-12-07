@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261029">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261207">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261029"></script>
+    <script src="/assets/js/kit.js?v=20261207"></script>
     <style>
         :root { --tint: #FFF0D9; }
         .inst-grid { width: 100%; max-width: 980px; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; }
@@ -122,8 +122,12 @@
         const nameOf = i => T(i.name, i.fr);
 
         const start = $('#start'), inst = $('#inst'), xylo = $('#xylo-screen'), choir = $('#choir-screen');
-        Kit.topbar({ onBack: () => goStart() });
-        function goStart() { Kit.show(start, { back: false }); Kit.tint('#FFF0D9'); }
+        Kit.topbar();
+        const modeBar = Kit.modes([
+            { id: 'xylo',  ico: '🌈', en: 'Xylophone',   fr: 'Xylophone',   color: '#9B6CF0', onSelect: openXylo },
+            { id: 'inst',  ico: '🎺', en: 'Instruments', fr: 'Instruments', color: '#FF9F43', onSelect: openInst },
+            { id: 'choir', ico: '🐸', en: 'Choir',       fr: 'Chorale',     color: '#4CC26A', onSelect: openChoir }
+        ]);
 
         // Little music notes float up from whatever is playing.
         function notes(el, n) {
@@ -172,7 +176,9 @@
             }, 700);
         });
         function openInst() {
-            Kit.show(inst);
+            modeBar.set('inst');
+            Kit.show(inst, { back: false });
+            Kit.tint('#FFF0D9');
             $('#inst-grid').innerHTML = INSTRUMENTS.map((x, i) =>
                 `<button type="button" class="inst" data-i="${i}" style="--bg:${x.bg};animation-delay:${i * 0.03}s" aria-label="${nameOf(x)}"><span class="pic" aria-hidden="true">${picHtml(x)}</span><span class="name">${nameOf(x)}</span></button>`).join('');
             say('Tap an instrument!', `Touche un instrument${NBSP}!`);
@@ -254,7 +260,7 @@
             renderXylo();
             if (song.notes.length) say('Tap the glowing bar!', `Touche la barre qui brille${NBSP}!`);
         });
-        function openXylo() { Kit.show(xylo); Kit.tint('#EFE6FF'); renderXylo(); say('Tap the colors to make music!', `Touche les couleurs pour faire de la musique${NBSP}!`); }
+        function openXylo() { modeBar.set('xylo'); Kit.show(xylo, { back: false }); Kit.tint('#EFE6FF'); renderXylo(); say('Tap the colors to make music!', `Touche les couleurs pour faire de la musique${NBSP}!`); }
 
         // ---------------- 🐸 ANIMAL CHOIR ----------------
         const SINGERS = [
@@ -287,17 +293,14 @@
             CHOIR_SONG.forEach((n, k) => Kit.later(() => { if (n >= 0) singNote(n, 0.42); }, 300 + k * 430));
             Kit.later(() => { sfx.cheer(); Kit.burstFrom($('#choir'), ['#FFD54A', '#FF6B8B', '#4CC26A'], 40); }, 300 + CHOIR_SONG.length * 430);
         });
-        function openChoir() { Kit.show(choir); Kit.tint('#E4F6DF'); renderChoir(); say('Tap an animal to hear it sing!', `Touche un animal pour l'entendre chanter${NBSP}!`); }
+        function openChoir() { modeBar.set('choir'); Kit.show(choir, { back: false }); Kit.tint('#E4F6DF'); renderChoir(); say('Tap an animal to hear it sing!', `Touche un animal pour l'entendre chanter${NBSP}!`); }
 
-        $('#go-inst').addEventListener('click', () => { sfx.pop(); openInst(); });
-        $('#go-xylo').addEventListener('click', () => { sfx.pop(); openXylo(); });
-        $('#go-choir').addEventListener('click', () => { sfx.pop(); openChoir(); });
         Kit.onLang(() => {
             if (!inst.hidden) $('#inst-grid').querySelectorAll('.inst').forEach(b => { const x = INSTRUMENTS[Number(b.dataset.i)]; b.querySelector('.name').textContent = nameOf(x); b.setAttribute('aria-label', nameOf(x)); });
             if (!xylo.hidden) renderXylo();
             if (!choir.hidden) renderChoir();
         });
-        goStart();
+        openXylo();
     }());
     </script>
 </body>

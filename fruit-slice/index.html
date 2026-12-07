@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261029">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261207">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261029"></script>
+    <script src="/assets/js/kit.js?v=20261207"></script>
     <style>
         :root { --tint: #FFE3C8; }
         .fruit-row { display: flex; gap: 6px; font-size: clamp(2.4rem, 9vw, 3.6rem); }
@@ -171,7 +171,11 @@
 
         const start = $('#start'), play = $('#play'), board = $('#board');
         const cv = $('#cv'), ctx = cv.getContext('2d'), stains = $('#stains'), sctx = stains.getContext('2d');
-        Kit.topbar({ onBack: () => goStart() });
+        Kit.topbar();
+        const modeBar = Kit.modes([
+            { id: 'zen',    ico: '🧺', en: 'Picnic',     fr: 'Pique-nique', color: '#4CC26A', onSelect: () => startRound('zen') },
+            { id: 'arcade', ico: '🌈', en: 'Fruit Rush', fr: 'Ruée',        color: '#FF9F43', onSelect: () => startRound('arcade') }
+        ]);
 
         const bestKey = m => `fruit-best-${m}`;
         const getBest = m => Number(Kit.store.get(bestKey(m), 0)) || 0;
@@ -348,6 +352,8 @@
             const p = pointerPos(e);
             pointers.set(e.pointerId, p);
             trail.push({ x: p.x, y: p.y, t: performance.now(), id: e.pointerId, start: true });
+            // Little ones often tap fruit instead of swiping: let taps slice too!
+            for (const it of items.slice()) if (Math.hypot(it.x - p.x, it.y - p.y) < it.r * 1.15) slice(it, p.x - 16, p.y - 10, p.x + 16, p.y + 10);
         });
         board.addEventListener('pointermove', e => {
             const prev = pointers.get(e.pointerId);
@@ -534,7 +540,8 @@
         // ---------- Rounds ----------
         function startRound(m) {
             mode = m; cfg = MODES[m];
-            Kit.show(play);
+            modeBar.set(m);
+            Kit.show(play, { back: false });
             board.classList.toggle('zen', m === 'zen');
             resize();
             items = []; halves = []; drops = []; popups = []; trail = []; gameTimers = [];
@@ -567,36 +574,29 @@
         }
         function showResults(isBest, best) {
             items = [];
+            const other = mode === 'zen' ? 'arcade' : 'zen';
+            const otherLabel = other === 'arcade' ? T('🌈 Fruit Rush', '🌈 Ruée') : T('🧺 Picnic', '🧺 Pique-nique');
             $('#results-slot').innerHTML = `<div class="results" role="dialog" aria-label="${T('Results', 'Résultats')}">
                 <h2>${T('Great slicing!', `Bien coupé${NBSP}!`)}</h2>
                 <div class="big">🍉 ${score}</div>
                 ${isBest ? `<p class="new-best">${T('New best score! 🏆', `Nouveau record${NBSP}! 🏆`)}</p>` : `<p>${T(`Best: ${best}`, `Record${NBSP}: ${best}`)}</p>`}
                 <div class="row">
                     <button type="button" id="again" style="--c:var(--orange);--cd:var(--orange-d)">${T('Play again', 'Rejouer')}</button>
-                    <button type="button" id="menu" style="--c:var(--blue);--cd:var(--blue-d)">${T('Menu', 'Menu')}</button>
+                    <button type="button" id="swap-mode" style="--c:var(--green);--cd:var(--green-d)">${otherLabel}</button>
                 </div></div>`;
             $('#again').addEventListener('click', () => startRound(mode));
-            $('#menu').addEventListener('click', () => goStart());
+            $('#swap-mode').addEventListener('click', () => startRound(other));
             if (isBest) { Kit.confetti(); say(`New best score! ${score}!`, `Nouveau record${NBSP}! ${score}${NBSP}!`); }
             else say(`You got ${score}!`, `Tu as ${score}${NBSP}!`);
             $('#again').focus();
         }
         Kit.onLeave(play, () => { running = false; cancelAnimationFrame(raf); clearTimeout(swipeTimer); board.className = 'board'; });
 
-        function goStart() {
-            Kit.show(start, { back: false });
-            $('#arcade-best').textContent = getBest('arcade') ? `🏆 ${getBest('arcade')}` : '';
-            $('#zen-best').textContent = getBest('zen') ? `🏆 ${getBest('zen')}` : '';
-            $('#arcade-best').hidden = !getBest('arcade');
-            $('#zen-best').hidden = !getBest('zen');
-        }
-        $('#go-arcade').addEventListener('click', () => startRound('arcade'));
-        $('#go-zen').addEventListener('click', () => startRound('zen'));
         window.addEventListener('resize', () => { if (!play.hidden) resize(); });
         // Pause the clock while the tab is hidden.
         document.addEventListener('visibilitychange', () => { last = performance.now(); });
-        Kit.onLang(() => { if (!start.hidden) goStart(); });
-        goStart();
+        Kit.onLang(() => { if (!play.hidden) $('#best').textContent = T(`Best: ${getBest(mode)}`, `Record${NBSP}: ${getBest(mode)}`); });
+        startRound('zen');
     })();
     </script>
 </body>

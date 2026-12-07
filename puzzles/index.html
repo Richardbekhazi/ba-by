@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261029">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261207">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261029"></script>
+    <script src="/assets/js/kit.js?v=20261207"></script>
     <style>
         :root { --tint: #DCF6EE; --size: 110px; }
         .play-area { width: 100%; max-width: 1060px; display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; }
@@ -137,8 +137,12 @@
         const resumeStep = () => (best >= STEPS.length ? LEVEL_START[LEVEL_PIECES.length - 1] : best);
 
         const start = $('#start'), pick = $('#pick'), shapes = $('#shapes'), pictures = $('#pictures');
-        Kit.topbar({ onBack: () => goStart() });
-        function goStart() { Kit.show(start, { back: false }); Kit.tint('#DCF6EE'); renderBadges(); }
+        Kit.topbar();
+        const modeBar = Kit.modes([
+            { id: 'shapes',   ico: '⭐', en: 'Shapes',   fr: 'Formes',  color: '#2EC4B6', onSelect: () => openShapes(resumeStep()) },
+            { id: 'pictures', ico: '🖼️', en: 'Pictures', fr: 'Images',  color: '#A66BFF', onSelect: openPictures },
+            { id: 'pick',     ico: '🔢', en: 'Levels',   fr: 'Niveaux', color: '#FF9F43', onSelect: openPick }
+        ]);
 
         // ---------- Dragging (one finger or mouse, snaps or slides back) ----------
         let drag = null;
@@ -275,7 +279,7 @@
             }, 500);
         }
         $('#shape-next').addEventListener('click', () => { sfx.pop(); loadShape(step + 1 >= STEPS.length ? LEVEL_START[LEVEL_PIECES.length - 1] : step + 1); });
-        function openShapes(n) { Kit.show(shapes); loadShape(n); say("Let's play!", `On joue${NBSP}!`); }
+        function openShapes(n) { modeBar.set('shapes'); Kit.show(shapes, { back: false }); loadShape(n); say("Let's play!", `On joue${NBSP}!`); }
         Kit.onLeave(shapes, () => { clearTimeout(hintTimer); endDrag(null); });
 
         // ---------------- 🖼️ PICTURE PUZZLES ----------------
@@ -373,29 +377,23 @@
             }, 400);
         }
         $('#pic-next').addEventListener('click', () => { sfx.pop(); picIndex = (picIndex + 1) % PICS.length; loadPicture(); });
-        function openPictures() { Kit.show(pictures); picWon = 0; loadPicture(); say('Put the picture back together!', `Reconstruis l'image${NBSP}!`); }
+        function openPictures() { modeBar.set('pictures'); Kit.show(pictures, { back: false }); picWon = 0; loadPicture(); say('Put the picture back together!', `Reconstruis l'image${NBSP}!`); }
         Kit.onLeave(pictures, () => endDrag(null));
 
-        // ---------------- START & PICKER ----------------
-        function renderBadges() {
-            $('#shapes-badge').textContent = T(`Level ${STEPS[resumeStep()].level + 1}`, `Niv. ${STEPS[resumeStep()].level + 1}`);
-            $('#pictures-badge').textContent = T(`Level ${picLevel + 1}`, `Niv. ${picLevel + 1}`);
-        }
+        // ---------------- PICKER ----------------
         function openPick() {
-            if (cleared() === 0) { Kit.bounce($('#go-pick'), 'wobble'); sfx.oops(); say('Finish level 1 first!', `Termine le niveau 1 d'abord${NBSP}!`); return; }
-            Kit.show(pick);
+            modeBar.set('pick');
+            Kit.show(pick, { back: false });
+            Kit.tint('#DCF6EE');
             Kit.picker($('#picker'), { count: LEVEL_PIECES.length, open: n => n <= cleared(), onPick: n => openShapes(LEVEL_START[n]) });
         }
-        $('#go-shapes').addEventListener('click', () => { sfx.pop(); openShapes(resumeStep()); });
-        $('#go-pictures').addEventListener('click', () => { sfx.pop(); openPictures(); });
-        $('#go-pick').addEventListener('click', openPick);
         window.addEventListener('resize', () => {
             if (drag) endDrag(null);
             if (!shapes.hidden && !placed) loadShape(step);
             if (!pictures.hidden && !picPlaced) loadPicture();
         });
-        Kit.onLang(() => { renderBadges(); if (!shapes.hidden) renderShapeHud(); });
-        goStart();
+        Kit.onLang(() => { if (!shapes.hidden) renderShapeHud(); if (!pick.hidden) openPick(); });
+        openShapes(resumeStep());
     }());
     </script>
 </body>

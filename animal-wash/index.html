@@ -1,17 +1,17 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" data-title-fr="Le bain des animaux">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="A gentle bath game: scrub the mud off a puppy, piglet, kitten or bunny, rinse, dry and dress them up. No timers or losing.">
     <title>Animal Wash</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛁</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>ðŸ›</text></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261029">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261207">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261029"></script>
+    <script src="/assets/js/kit.js?v=20261207"></script>
     <style>
         :root { --tint: #DDF3FF; }
         #bath { gap: 12px; }
@@ -77,7 +77,7 @@
 <body>
     <main class="kit-screen" id="bath">
         <div class="friends" id="friends" role="group" aria-label="Bath friends" data-fr-aria-label="Les amis du bain"></div>
-        <div class="kit-prompt"><span id="prompt"></span><button type="button" class="kit-say" id="say" aria-label="Say it again" data-fr-aria-label="Répéter">🔊</button></div>
+        <div class="kit-prompt"><span id="prompt"></span><button type="button" class="kit-say" id="say" aria-label="Say it again" data-fr-aria-label="RÃ©pÃ©ter">ðŸ”Š</button></div>
         <div class="stage" id="stage" role="button" tabindex="0" aria-label="Bath. Rub with the tool." data-fr-aria-label="Bain. Frotte avec l'outil."><div class="tool-cursor idle" id="cursor"></div></div>
         <div class="side">
             <div class="tools" id="tools" role="group" aria-label="Bath tools" data-fr-aria-label="Outils du bain"></div>
@@ -91,22 +91,22 @@
         const { T, $, sfx, say } = Kit;
         const NBSP = ' ';
         const PETS = {
-            puppy: { e: '🐶', name: ['Puppy', 'Chiot'], hi: ['Woof! Hi, I am Puppy!', `Ouaf${NBSP}! Salut, je suis le chiot${NBSP}!`], c: '#FFB627', cd: '#D99100', fur: '#F2B96B', dark: '#C9873E', belly: '#FFE2B5', nose: '#3D3551' },
-            piglet: { e: '🐷', name: ['Piglet', 'Cochonnet'], hi: ['Oink! Hi, I am Piglet!', `Groin${NBSP}! Salut, je suis le cochonnet${NBSP}!`], c: '#FF8FB1', cd: '#E0688D', fur: '#FFB3C6', dark: '#F07FA0', belly: '#FFD6E2', nose: '#F07FA0' },
-            kitten: { e: '🐱', name: ['Kitten', 'Chaton'], hi: ['Meow! Hi, I am Kitten!', `Miaou${NBSP}! Salut, je suis le chaton${NBSP}!`], c: '#A66BFF', cd: '#7B45D6', fur: '#B8A9D9', dark: '#8C79C2', belly: '#EDE6FF', nose: '#FF8FB1' },
-            bunny: { e: '🐰', name: ['Bunny', 'Lapin'], hi: ['Hop hop! Hi, I am Bunny!', `Hop hop${NBSP}! Salut, je suis le lapin${NBSP}!`], c: '#3FC9C0', cd: '#2AA198', fur: '#F4F4F8', dark: '#C9C9D9', belly: '#FFFFFF', nose: '#FF8FB1' }
+            puppy: { e: 'ðŸ¶', name: ['Puppy', 'Chiot'], hi: ['Woof! Hi, I am Puppy!', `Ouaf${NBSP}! Salut, je suis le chiot${NBSP}!`], c: '#FFB627', cd: '#D99100', fur: '#F2B96B', dark: '#C9873E', belly: '#FFE2B5', nose: '#3D3551' },
+            piglet: { e: 'ðŸ·', name: ['Piglet', 'Cochonnet'], hi: ['Oink! Hi, I am Piglet!', `Groin${NBSP}! Salut, je suis le cochonnet${NBSP}!`], c: '#FF8FB1', cd: '#E0688D', fur: '#FFB3C6', dark: '#F07FA0', belly: '#FFD6E2', nose: '#F07FA0' },
+            kitten: { e: 'ðŸ±', name: ['Kitten', 'Chaton'], hi: ['Meow! Hi, I am Kitten!', `Miaou${NBSP}! Salut, je suis le chaton${NBSP}!`], c: '#A66BFF', cd: '#7B45D6', fur: '#B8A9D9', dark: '#8C79C2', belly: '#EDE6FF', nose: '#FF8FB1' },
+            bunny: { e: 'ðŸ°', name: ['Bunny', 'Lapin'], hi: ['Hop hop! Hi, I am Bunny!', `Hop hop${NBSP}! Salut, je suis le lapin${NBSP}!`], c: '#3FC9C0', cd: '#2AA198', fur: '#F4F4F8', dark: '#C9C9D9', belly: '#FFFFFF', nose: '#FF8FB1' }
         };
         const TOOLS = [
-            { id: 'sponge', e: '🧽', name: ['Sponge', 'Éponge'] },
-            { id: 'shower', e: '🚿', name: ['Shower', 'Douche'] },
-            { id: 'towel', e: '🧺', name: ['Towel', 'Serviette'] },
-            { id: 'dress', e: '🎀', name: ['Dress up', 'Déguisement'] },
-            { id: 'mud', e: '🟤', name: ['Mud', 'Boue'] }
+            { id: 'sponge', e: 'ðŸ§½', name: ['Sponge', 'Ã‰ponge'] },
+            { id: 'shower', e: 'ðŸš¿', name: ['Shower', 'Douche'] },
+            { id: 'towel', e: 'ðŸ§º', name: ['Towel', 'Serviette'] },
+            { id: 'dress', e: 'ðŸŽ€', name: ['Dress up', 'DÃ©guisement'] },
+            { id: 'mud', e: 'ðŸŸ¤', name: ['Mud', 'Boue'] }
         ];
         const WEAR = [
-            { id: 'hat', e: '👒', x: 200, y: 52, s: 70 }, { id: 'bow', e: '🎀', x: 150, y: 72, s: 46 },
-            { id: 'glasses', e: '🕶️', x: 200, y: 122, s: 64 }, { id: 'crown', e: '👑', x: 200, y: 50, s: 60 },
-            { id: 'scarf', e: '🧣', x: 200, y: 182, s: 64 }, { id: 'flower', e: '🌸', x: 252, y: 78, s: 42 }
+            { id: 'hat', e: 'ðŸ‘’', x: 200, y: 52, s: 70 }, { id: 'bow', e: 'ðŸŽ€', x: 150, y: 72, s: 46 },
+            { id: 'glasses', e: 'ðŸ•¶ï¸', x: 200, y: 122, s: 64 }, { id: 'crown', e: 'ðŸ‘‘', x: 200, y: 50, s: 60 },
+            { id: 'scarf', e: 'ðŸ§£', x: 200, y: 182, s: 64 }, { id: 'flower', e: 'ðŸŒ¸', x: 252, y: 78, s: 42 }
         ];
         const NS = 'http://www.w3.org/2000/svg';
 
@@ -194,7 +194,7 @@
         }
         const count = type => S().items.filter(it => it.type === type).length;
 
-        // What would help next: mud → sponge, bubbles → shower, drops → towel, clean → dress up.
+        // What would help next: mud â†’ sponge, bubbles â†’ shower, drops â†’ towel, clean â†’ dress up.
         function nextTool() {
             if (count('mud')) return 'sponge';
             if (count('bubble')) return 'shower';
@@ -202,9 +202,9 @@
             return 'dress';
         }
         const LINES = {
-            sponge: ['Rub with the sponge! Scrub off the mud!', `Frotte avec l'éponge${NBSP}! Enlève la boue${NBSP}!`],
+            sponge: ['Rub with the sponge! Scrub off the mud!', `Frotte avec l'Ã©ponge${NBSP}! EnlÃ¨ve la boue${NBSP}!`],
             shower: ['Rinse off the bubbles with the shower!', `Rince les bulles avec la douche${NBSP}!`],
-            towel: ['Dry with the towel!', `Sèche avec la serviette${NBSP}!`],
+            towel: ['Dry with the towel!', `SÃ¨che avec la serviette${NBSP}!`],
             dress: ['All clean! Pick something to wear, or splash some mud!', `Tout propre${NBSP}! Choisis un habit, ou remets de la boue${NBSP}!`]
         };
         function renderPrompt() {
@@ -233,7 +233,7 @@
             for (let i = 0; i < n; i++) {
                 const { x, y } = spots(1)[0] || { x: 200, y: 140 };
                 const t = add($('#sparkles'), 'text', { x, y, 'font-size': 26, class: 'shine', 'text-anchor': 'middle' });
-                t.textContent = '✨';
+                t.textContent = 'âœ¨';
                 t.style.animationDelay = `${i * 0.12}s`;
                 setTimeout(() => t.remove(), 1700 + i * 120);
             }
@@ -251,7 +251,7 @@
                 cleanCheered = true;
                 sfx.fanfare();
                 Kit.confetti(90);
-                Kit.cheer(T('🛁 All clean!', `🛁 Tout propre${NBSP}!`), 1500);
+                Kit.cheer(T('ðŸ› All clean!', `ðŸ› Tout propre${NBSP}!`), 1500);
                 shine(8);
                 Kit.bounce($('#pet'), 'giggle');
                 say(...LINES.dress);

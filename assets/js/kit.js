@@ -148,12 +148,14 @@
     // ---------- Top bar ----------
     const HOME_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="23" fill="#FF7A45"/><path d="M2 26 A22 22 0 0 0 46 26 A23 20 0 0 1 2 26 Z" fill="#E85A28" opacity="0.55"/><path d="M24 12.5 L35.5 22 V33.5 a2.5 2.5 0 0 1 -2.5 2.5 H28 V29 a4 4 0 0 0 -8 0 V36 H15 a2.5 2.5 0 0 1 -2.5 -2.5 V22 Z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
     const BACK_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="23" fill="#3D9BF0"/><path d="M2 26 A22 22 0 0 0 46 26 A23 20 0 0 1 2 26 Z" fill="#2177C9" opacity="0.55"/><path d="M25 14 L15 24 L25 34 M16 24 H34" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    let topEl = null;
     let backBtn = null;
     let onBack = null;
     function topbar(options) {
         const opts = Object.assign({ sound: true, lang: true }, options);
         onBack = opts.onBack || null;
         const bar = document.createElement('nav');
+        topEl = bar;
         bar.className = 'kit-top';
         bar.setAttribute('aria-label', T('Game buttons', 'Boutons du jeu'));
         bar.innerHTML = `<a class="kit-round" href="/" aria-label="${T('Back to games', 'Retour aux jeux')}">${HOME_SVG}</a>`
@@ -183,6 +185,43 @@
         return bar;
     }
     function setBack(fn) { onBack = fn; }
+
+    // Compact 1-tap mode switcher mounted in the top bar (so games can open straight into play).
+    function modes(list) {
+        if (!topEl) topbar();
+        const wrap = document.createElement('div');
+        wrap.className = 'kit-tabs';
+        wrap.setAttribute('role', 'group');
+        wrap.setAttribute('aria-label', T('Game modes', 'Modes de jeu'));
+        let activeId = null;
+        function renderTabs() {
+            wrap.setAttribute('aria-label', T('Game modes', 'Modes de jeu'));
+            wrap.innerHTML = list.map(m => {
+                const label = T(m.en, m.fr);
+                return `<button type="button" class="kit-tab" data-id="${m.id}" style="--c:${m.color || 'var(--pink)'}" aria-pressed="${m.id === activeId}" aria-label="${label}" title="${label}"><span class="ico" aria-hidden="true">${m.ico}</span><span class="lbl">${label}</span></button>`;
+            }).join('');
+        }
+        function set(id) {
+            activeId = id;
+            wrap.querySelectorAll('.kit-tab').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+        }
+        wrap.addEventListener('click', e => {
+            const btn = e.target.closest('.kit-tab');
+            if (!btn) return;
+            const item = list.find(m => m.id === btn.dataset.id);
+            if (!item || item.id === activeId) return;
+            sfx.pop();
+            set(item.id);
+            if (item.onSelect) item.onSelect();
+        });
+        renderTabs();
+        lang.onChange(renderTabs);
+        const spacer = topEl.querySelector('.kit-spacer');
+        const rightSpacer = document.createElement('span');
+        rightSpacer.className = 'kit-spacer';
+        spacer.after(wrap, rightSpacer);
+        return { set, el: wrap };
+    }
 
     // ---------- Screens ----------
     const leaveHooks = new Map();
@@ -354,6 +393,11 @@
         anim.onfinish = () => { el.remove(); if (opts.done) opts.done(); };
     }
 
+    // Prevent long-press browser menus while little fingers hold buttons or canvas.
+    document.addEventListener('contextmenu', e => {
+        if (!e.target.closest('input, textarea')) e.preventDefault();
+    });
+
     // Warm up the voice list so the first spoken word uses a nice voice.
     if ('speechSynthesis' in window) { try { window.speechSynthesis.getVoices(); } catch (e) { /* ignore */ } }
 
@@ -362,7 +406,7 @@
         tone, noise, note, sfx, say, hush,
         get muted() { return muted; }, setMuted, onMute: fn => muteListeners.push(fn),
         later, newSession,
-        topbar, setBack, show, onLeave,
+        topbar, setBack, modes, show, onLeave,
         shuffle, randInt, pick, bounce, centerOf, tint, stars, cheer, hideCheer, picker,
         burst, burstFrom, confetti, flyTo,
         onLang: fn => lang.onChange(fn)

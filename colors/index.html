@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261029">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261207">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261029"></script>
+    <script src="/assets/js/kit.js?v=20261207"></script>
     <style>
         :root { --tint: #FFF1D6; }
         .jelly { position: relative; border: 0; padding: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: kit-rise 0.4s backwards; }
@@ -187,13 +187,18 @@
         const tintFor = c => Kit.tint(c.id === 'white' ? '#EEF1F6' : c.hex + '44');
 
         const start = $('#start'), explore = $('#explore'), find = $('#find'), mix = $('#mix'), paint = $('#paint');
-        Kit.topbar({ onBack: () => goStart() });
-        function goStart() { Kit.show(start, { back: false }); Kit.tint('#FFF1D6'); renderBadges(); }
-        $('#art-explore').innerHTML = `<span style="width:110px;display:block">${jellyArt(COLORS[0], 0)}</span>`;
+        Kit.topbar();
+        const modeBar = Kit.modes([
+            { id: 'paint',   ico: '🎨', en: 'Paint',   fr: 'Peindre',  color: '#FF9A2E', onSelect: openPaint },
+            { id: 'mix',     ico: '🧪', en: 'Mix',     fr: 'Mélanger', color: '#9B6CF0', onSelect: openMix },
+            { id: 'explore', ico: '🫧', en: 'Jellies', fr: 'Gelées',   color: '#FF5A5F', onSelect: openExplore },
+            { id: 'find',    ico: '🔍', en: 'Find',    fr: 'Trouve',   color: '#4CC26A', onSelect: openFind }
+        ]);
 
         // ---------------- 🎨 EXPLORE ----------------
         function openExplore() {
-            Kit.show(explore);
+            modeBar.set('explore');
+            Kit.show(explore, { back: false });
             $('#explore-grid').innerHTML = MEET.map((c, i) => jellyButton(c, i, { name: true, hint: true })).join('');
             say('Tap a jelly!', `Touche une gelée${NBSP}!`);
         }
@@ -260,7 +265,7 @@
             Kit.later(newFind, wait);
         });
         $('#find-say').addEventListener('click', sayFind);
-        function openFind() { Kit.show(find); findWon = 0; newFind(); }
+        function openFind() { modeBar.set('find'); Kit.show(find, { back: false }); findWon = 0; newFind(); }
 
         // ---------------- 🧪 MIX ----------------
         // Tap a paint: a drop flies into the bowl. Tap a second one: the bowl swirls and a jelly
@@ -291,7 +296,8 @@
             $('#mix-name').textContent = '';
         }
         function openMix() {
-            Kit.show(mix);
+            modeBar.set('mix');
+            Kit.show(mix, { back: false });
             emptyBowl();
             $('#paints').innerHTML = PAINTS.map((c, i) => `<button type="button" class="jelly paint" data-id="${c.id}" style="--cd:${c.label || c.dark};animation-delay:${i * 0.04}s" aria-label="${nameOf(c)}">${jellyArt(c, i)}<span class="jelly-name">${nameOf(c)}</span></button>`).join('');
             renderRecipes();
@@ -509,7 +515,9 @@
         $('#next-pic').addEventListener('click', () => { picIndex = randomPicture(); $('#picture')._done = false; renderPicture(); sfx.whoosh(); });
         $('#clear-pic').addEventListener('click', () => { $('#picture')._done = false; renderPicture(); sfx.splash(); });
         function openPaint() {
-            Kit.show(paint);
+            modeBar.set('paint');
+            Kit.show(paint, { back: false });
+            Kit.tint('#FFF1D6');
             $('#picture')._done = false;
             picIndex = randomPicture();
             brush = Kit.pick(PAINT_COLORS.filter(c => c.id !== 'white' && c.id !== 'black'));
@@ -518,20 +526,13 @@
             say(`Tap the picture to paint it ${brush.name.toLowerCase()}!`, `Touche l'image pour la peindre en ${brush.fr.toLowerCase()}${NBSP}!`);
         }
 
-        // ---------------- START ----------------
-        function renderBadges() { $('#find-badge').textContent = T(`Level ${findLevel + 1}`, `Niv. ${findLevel + 1}`); }
-        $('#go-explore').addEventListener('click', () => { sfx.pop(); openExplore(); });
-        $('#go-find').addEventListener('click', () => { sfx.pop(); openFind(); });
-        $('#go-mix').addEventListener('click', () => { sfx.pop(); openMix(); });
-        $('#go-paint').addEventListener('click', () => { sfx.pop(); openPaint(); });
         Kit.onLang(() => {
-            renderBadges();
             if (!explore.hidden) $('#explore-grid').innerHTML = MEET.map((c, i) => jellyButton(c, i, { name: true, hint: true })).join('');
             if (!find.hidden) renderFind();
             if (!mix.hidden) renderRecipes();
             if (!paint.hidden) renderPalette();
         });
-        goStart();
+        openPaint();
     }());
     </script>
 </body>
