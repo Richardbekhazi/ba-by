@@ -20,6 +20,7 @@ with its own `index.html`, so its address is `https://ba-by.ca/<folder>/`.
 | Shapes | `/shapes/` | Pop the shapes |
 | Music Box | `/sounds/` | Real instruments, a rainbow xylophone with songs, an animal choir |
 | Animal Safari | `/animals/` | Farm, wild and faraway animals with real sounds, plus a listening game |
+| Flags & Capitals | `/flags/` | Tap one of 24 hand-drawn flags or countries on the world map to hear the country and its capital (EN/FR) |
 | Puzzles | `/puzzles/` | Shape puzzles (12 levels) and picture puzzles (see below) |
 | Key Letter | `/keyboard-letter/` | Press a key on the keyboard, meet the letter |
 
@@ -41,7 +42,6 @@ with its own `index.html`, so its address is `https://ba-by.ca/<folder>/`.
 | Rooftop Santa | `/rooftopsanta/` | Run the snowy rooftops and grab presents (see below) |
 | Bunny Hop | `/bunny-hop/` | Endless meadow run: tap to hop over mushrooms and snails (see below) |
 | Melody Tiles | `/melody-tiles/` | Tap falling tiles to play songs: Easy and Challenge (see below) |
-| Flags & Capitals | `/flags/` | Tap one of 24 hand-drawn flags to hear the country and its capital (EN/FR) |
 | Fruit Slice | `/fruit-slice/` | Swipe to slice flying fruit: Fruit Rush and Picnic (see below) |
 | Tetris (Stacky Smiles) | `/tetris/` | Stack the smiley blocks to make lines, 6 levels (see below) |
 
@@ -53,15 +53,14 @@ with its own `index.html`, so its address is `https://ba-by.ca/<folder>/`.
 ba-by/
 ├─ index.html          → Homepage (sky, sun, clouds, grouped game cards)
 ├─ CNAME               → Custom domain: ba-by.ca
-├─ ba-by logo.png
 ├─ assets/
 │  ├─ css/kit.css      → The shared toy look used by every Learn and Gentle Play game
 │  ├─ js/kit.js        → Shared sound, voice, screens, levels and celebrations (window.Kit)
 │  ├─ js/site-lang.js  → English / French for the whole site
 │  └─ badges1/         → Badge/reward icons used by Bubble Hero
-├─ abc/  colors/  numbers/  shapes/  sounds/  animals/  puzzles/  keyboard-letter/
+├─ abc/  colors/  numbers/  shapes/  sounds/  animals/  flags/  puzzles/  keyboard-letter/
 ├─ animal-wash/  car-garage/  tiny-garden/  finger-paint/
-└─ bubbles/  rooftoprush/  rooftopsanta/  tetris/  fruit-slice/  melody-tiles/  flags/  bunny-hop/
+└─ bubbles/  rooftoprush/  rooftopsanta/  tetris/  fruit-slice/  melody-tiles/  bunny-hop/
 ```
 
 Each game is one `index.html` built on the shared kit. `numbers/` and `sounds/` also have
@@ -311,6 +310,7 @@ Nothing is uploaded; progress is kept in the browser's `localStorage`:
 | `fruit-best-arcade`, `fruit-best-zen` | Fruit Slice: best scores |
 | `hop-best-cozy`, `hop-best-speedy` | Bunny Hop: best scores |
 | `animals-quiz-level` | Animal Safari: "Who says that?" level |
+| `flags-seen`, `flags-view` | Flags & Capitals: flags discovered, Flags or Map view |
 | `garden-basket`, `garden-pots` | My Tiny Garden: what has been picked, what is growing |
 | `baby-muted` | Kit games: sound on or off |
 | `bubbles-save`, `bubbles-best` | Bubble Hero: saved run to continue, best level |

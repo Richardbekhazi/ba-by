@@ -216,7 +216,9 @@
         ];
         const nameOf = c => T(c.en, c.fr);
         const capOf = c => T(c.capEn, c.capFr);
-        const seen = new Set();
+        const validIds = new Set(COUNTRIES.map(c => c.id));
+        const seen = new Set(Kit.store.json('flags-seen', []).filter(id => validIds.has(id)));
+        let celebrated = seen.size >= COUNTRIES.length;
 
         function render() {
             $('#flags').innerHTML = COUNTRIES.map((c, i) =>
@@ -247,7 +249,10 @@
             tap(c, btn);
         });
         function tap(c, el) {
-            seen.add(c.id);
+            if (!seen.has(c.id)) {
+                seen.add(c.id);
+                Kit.store.setJson('flags-seen', [...seen]);
+            }
             const card = document.querySelector(`.card[data-i="${COUNTRIES.indexOf(c)}"] .cap`);
             if (card) card.textContent = '⭐ ' + capOf(c);
             document.querySelectorAll(`#map [data-c="${c.id}"]`).forEach(n => n.classList.add('lit'));
@@ -256,8 +261,8 @@
             showBig(c);
             Kit.hush();
             say(`${c.en}! The capital is ${c.capEn}!`, `${c.frThe}${NBSP}! La capitale est ${c.capFr}${NBSP}!`);
-            if (seen.size === COUNTRIES.length) {
-                seen.add('__all');
+            if (!celebrated && seen.size === COUNTRIES.length) {
+                celebrated = true;
                 Kit.later(() => { Kit.confetti(120); sfx.fanfare(); say('Wow! You found every flag!', `Bravo${NBSP}! Tu as trouvé tous les drapeaux${NBSP}!`); }, 3500);
             }
         }
@@ -351,8 +356,9 @@
         Kit.topbar();
         Kit.onLang(() => { render(); if (current) showBig(current); if (mapState === 'ready') { mapState = 'none'; buildMap(); } });
         render();
-        setView(Kit.store.get('flags-view') === 'map' ? 'map' : 'flags', true);
-        Kit.later(() => say('Tap a flag!', `Touche un drapeau${NBSP}!`), 600);
+        const startView = Kit.store.get('flags-view') === 'map' ? 'map' : 'flags';
+        setView(startView, true);
+        Kit.later(() => say(startView === 'map' ? 'Tap a country!' : 'Tap a flag!', startView === 'map' ? `Touche un pays${NBSP}!` : `Touche un drapeau${NBSP}!`), 600);
     }());
     </script>
 </body>
