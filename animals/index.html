@@ -18,15 +18,14 @@
             position: relative;
             width: 100%;
             max-width: 1080px;
-            flex: 1;
             border-radius: 36px;
             overflow: hidden;
-            padding: 70px 14px 22px;
+            padding: 66px 14px 66px;
             background: var(--scene);
             box-shadow: 0 10px 0 rgba(61,53,81,0.1);
         }
-        .habitat .decor { position: absolute; bottom: 6px; font-size: 44px; opacity: 0.95; pointer-events: none; }
-        .habitat { padding-bottom: 70px; }
+        .habitat .decor { position: absolute; bottom: 6px; font-size: 40px; opacity: 0.95; pointer-events: none; }
+        .worlds { width: 100%; max-width: 1080px; display: flex; flex-direction: column; gap: 22px; padding-bottom: 18px; }
         .habitat h2 { position: absolute; top: 14px; left: 0; right: 0; margin: 0; text-align: center; font-family: 'Fredoka One', system-ui, sans-serif; font-weight: 400; font-size: clamp(1.6rem, 6vw, 2.4rem); color: #fff; -webkit-text-stroke: 1.5px rgba(61,53,81,0.25); paint-order: stroke fill; text-shadow: 0 4px 0 rgba(61,53,81,0.25); }
         .animals { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px 8px; }
         .animal {
@@ -85,7 +84,7 @@
     </main>
 
     <main class="kit-screen" id="world" hidden>
-        <section class="habitat" id="habitat"><h2 id="habitat-name"></h2><div id="decor"></div><div class="animals" id="animals"></div></section>
+        <div class="worlds" id="worlds"></div>
     </main>
 
     <main class="kit-screen" id="quiz" hidden>
@@ -139,31 +138,33 @@
             el.play().catch(fallback);
         }
 
-        const start = $('#start'), world = $('#world'), quiz = $('#quiz');
+        const world = $('#world'), quiz = $('#quiz');
+        const modeParam = new URLSearchParams(location.search).get('mode');
+        const isQuiz = modeParam === 'quiz';
+        if (isQuiz) {
+            document.documentElement.dataset.titleFr = 'Qui fait ce bruit ?';
+            document.title = T('Guess the Animal', 'Qui fait ce bruit ?');
+        }
         Kit.topbar();
-        const modeBar = Kit.modes([
-            { id: 'farm', ico: '🐮', en: 'Farm', fr: 'Ferme',   color: '#4CC26A', onSelect: () => openWorld('farm') },
-            { id: 'wild', ico: '🦁', en: 'Wild', fr: 'Sauvage', color: '#FF9F43', onSelect: () => openWorld('wild') },
-            { id: 'far',  ico: '🐫', en: 'Far',  fr: 'Loin',    color: '#A66BFF', onSelect: () => openWorld('far') },
-            { id: 'quiz', ico: '🎧', en: 'Quiz', fr: 'Quiz',    color: '#4FB8FF', onSelect: openQuiz }
-        ]);
         Kit.onLeave(world, stopSound);
         Kit.onLeave(quiz, stopSound);
 
-        // ---------------- 🌍 HABITATS ----------------
-        let currentWorld = 'farm';
-        function renderWorld() {
-            const w = WORLDS[currentWorld];
-            $('#habitat').style.setProperty('--scene', w.scene);
-            $('#habitat-name').textContent = T(...w.name);
-            $('#decor').innerHTML = w.decor.map(([e, x]) => `<span class="decor" style="left:${x}%" aria-hidden="true">${e}</span>`).join('');
-            $('#animals').innerHTML = w.animals.map((a, i) =>
-                `<button type="button" class="animal" data-i="${i}" style="animation-delay:${i * 0.03}s" aria-label="${nameOf(a)}"><span class="pic" aria-hidden="true">${a.emoji}</span><span class="name">${nameOf(a)}</span></button>`).join('');
+        // ---------------- 🌍 ALL HABITATS (Farm + Wild + Far Away merged) ----------------
+        const WORLD_IDS = ['farm', 'wild', 'far'];
+        const WORLD_ICONS = { farm: '🐮', wild: '🦁', far: '🐫' };
+        function renderAllWorlds() {
+            $('#worlds').innerHTML = WORLD_IDS.map(id => {
+                const w = WORLDS[id];
+                const decor = w.decor.map(([e, x]) => `<span class="decor" style="left:${x}%" aria-hidden="true">${e}</span>`).join('');
+                const cards = w.animals.map((a, i) =>
+                    `<button type="button" class="animal" data-w="${id}" data-i="${i}" style="animation-delay:${Math.min(i, 12) * 0.025}s" aria-label="${nameOf(a)}"><span class="pic" aria-hidden="true">${a.emoji}</span><span class="name">${nameOf(a)}</span></button>`).join('');
+                return `<section class="habitat" style="--scene:${w.scene}"><h2>${WORLD_ICONS[id]} ${T(...w.name)}</h2>${decor}<div class="animals">${cards}</div></section>`;
+            }).join('');
         }
-        $('#animals').addEventListener('click', event => {
+        $('#worlds').addEventListener('click', event => {
             const btn = event.target.closest('.animal');
             if (!btn) return;
-            const a = WORLDS[currentWorld].animals[Number(btn.dataset.i)];
+            const a = WORLDS[btn.dataset.w].animals[Number(btn.dataset.i)];
             document.querySelectorAll('.animal.playing').forEach(b => b.classList.remove('playing'));
             document.querySelectorAll('.bubble').forEach(b => b.remove());
             btn.classList.add('playing');
@@ -175,13 +176,11 @@
             Kit.later(() => playAnimal(a, () => btn.classList.remove('playing')), 750);
             Kit.later(() => { btn.classList.remove('playing'); const b = btn.querySelector('.bubble'); if (b) b.remove(); }, 6000);
         });
-        function openWorld(id) {
-            currentWorld = id;
-            modeBar.set(id);
+        function openWorlds() {
             Kit.show(world, { back: false });
-            Kit.tint(WORLDS[id].tint);
-            renderWorld();
-            say(`Welcome to ${WORLDS[id].name[0].toLowerCase()}! Tap an animal!`, `Bienvenue${NBSP}: ${WORLDS[id].name[1].toLowerCase()}${NBSP}! Touche un animal${NBSP}!`);
+            Kit.tint('#E4F6DF');
+            renderAllWorlds();
+            say('Tap an animal!', `Touche un animal${NBSP}!`);
         }
 
         // ---------------- 🎧 WHO SAYS THAT? ----------------
@@ -246,17 +245,19 @@
             Kit.later(newQuiz, wait);
         });
         $('#quiz-ear').addEventListener('click', () => { if (answer) listen(); });
-        function openQuiz() { modeBar.set('quiz'); Kit.show(quiz, { back: false }); Kit.tint('#E2F1FF'); quizWon = 0; newQuiz(); }
+        function openQuiz() { Kit.show(quiz, { back: false }); Kit.tint('#E2F1FF'); quizWon = 0; newQuiz(); }
 
         Kit.onLang(() => {
-            if (!world.hidden) renderWorld();
+            if (isQuiz) document.title = T('Guess the Animal', 'Qui fait ce bruit ?');
+            if (!world.hidden) renderAllWorlds();
             if (!quiz.hidden) $('#choices').querySelectorAll('.animal').forEach(b => {
                 const a = $('#choices')._choices.find(x => x.file === b.dataset.file);
                 b.querySelector('.name').textContent = nameOf(a);
                 b.setAttribute('aria-label', nameOf(a));
             });
         });
-        openWorld('farm');
+        if (isQuiz) openQuiz();
+        else openWorlds();
     }());
     </script>
 </body>

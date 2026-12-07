@@ -167,13 +167,12 @@
             hard: { speed: 2.4, grow: 0.55, wait: false, long: true }
         };
 
-        const start = $('#start'), pick = $('#pick'), play = $('#play'), board = $('#board'), cv = $('#cv'), ctx = cv.getContext('2d');
-        Kit.topbar();
-        const modeBar = Kit.modes([
-            { id: 'easy', ico: '🐣', en: 'Easy',      fr: 'Facile',   color: '#4CC26A', onSelect: () => { mode = 'easy'; cfg = MODES.easy; startRound(); } },
-            { id: 'hard', ico: '🔥', en: 'Challenge', fr: 'Défi',     color: '#FF6B8B', onSelect: () => { mode = 'hard'; cfg = MODES.hard; startRound(); } },
-            { id: 'pick', ico: '🎵', en: 'Songs',     fr: 'Chansons', color: '#A66BFF', onSelect: openPick }
-        ]);
+        const pick = $('#pick'), play = $('#play'), board = $('#board'), cv = $('#cv'), ctx = cv.getContext('2d');
+        const modeParam = new URLSearchParams(location.search).get('mode') === 'challenge' ? 'hard' : 'easy';
+        const titlePair = modeParam === 'hard' ? ['Melody Tiles Challenge', 'Tuiles musicales défi'] : ['Melody Tiles', 'Tuiles musicales'];
+        document.documentElement.dataset.titleFr = titlePair[1];
+        document.title = T(...titlePair);
+        Kit.topbar({ onBack: () => startRound() });
 
         const stars = Kit.store.json('tiles-stars', {});
         const best = Kit.store.json('tiles-best', {});
@@ -219,7 +218,6 @@
         }
 
         function startRound() {
-            modeBar.set(mode);
             Kit.show(play, { back: false });
             resize();
             melody = parse(song.notes);
@@ -531,8 +529,7 @@
         Kit.onLeave(play, () => { running = false; cancelAnimationFrame(raf); held.clear(); });
 
         function openPick() {
-            modeBar.set('pick');
-            Kit.show(pick, { back: false });
+            Kit.show(pick, { back: true });
             Kit.tint(mode === 'easy' ? '#E3F6E6' : '#FFE3EC');
             $('#pick-title').textContent = mode === 'easy' ? T('Easy: pick a song', `Facile${NBSP}: choisis une chanson`) : T('Challenge: pick a song', `Défi${NBSP}: choisis une chanson`);
             $('#songs').innerHTML = SONGS.map((s, i) => {
@@ -548,10 +545,13 @@
             song = SONGS.find(s => s.id === b.dataset.id);
             startRound();
         });
+        $('#song-name').style.pointerEvents = 'auto';
+        $('#song-name').style.cursor = 'pointer';
+        $('#song-name').addEventListener('click', openPick);
         window.addEventListener('resize', () => { if (!play.hidden) resize(); });
         document.addEventListener('visibilitychange', () => { last = performance.now(); });
-        Kit.onLang(() => { if (!pick.hidden) openPick(); if (!play.hidden) $('#song-name').textContent = T(song.en, song.fr); });
-        mode = 'easy'; cfg = MODES.easy; song = SONGS[0];
+        Kit.onLang(() => { document.title = T(...titlePair); if (!pick.hidden) openPick(); if (!play.hidden) $('#song-name').textContent = T(song.en, song.fr); });
+        mode = modeParam; cfg = MODES[mode]; song = SONGS[0];
         startRound();
     })();
     </script>

@@ -354,9 +354,25 @@
         $('#view-map').addEventListener('click', () => setView('map'));
 
         Kit.topbar();
-        Kit.onLang(() => { render(); if (current) showBig(current); if (mapState === 'ready') { mapState = 'none'; buildMap(); } });
+        const modeParam = new URLSearchParams(location.search).get('mode');
+        const isMap = modeParam === 'map';
+        if (modeParam === 'flags' || isMap) {
+            const viewsEl = document.querySelector('.views');
+            if (viewsEl) viewsEl.hidden = true;
+            if (isMap) {
+                document.documentElement.dataset.titleFr = 'Carte du monde';
+                document.title = T('World Map', 'Carte du monde');
+                const h1 = document.querySelector('h1.kit-title');
+                if (h1) h1.innerHTML = `<span class="bob" data-fr="Carte">World</span> <span class="bob" style="animation-delay:-1.3s" data-fr="du monde">Map</span>`;
+                BabyLang.apply(h1);
+            }
+        }
+        Kit.onLang(() => {
+            if (isMap) document.title = T('World Map', 'Carte du monde');
+            render(); if (current) showBig(current); if (mapState === 'ready') { mapState = 'none'; buildMap(); }
+        });
         render();
-        const startView = Kit.store.get('flags-view') === 'map' ? 'map' : 'flags';
+        const startView = isMap ? 'map' : (modeParam === 'flags' ? 'flags' : (Kit.store.get('flags-view') === 'map' ? 'map' : 'flags'));
         setView(startView, true);
         Kit.later(() => say(startView === 'map' ? 'Tap a country!' : 'Tap a flag!', startView === 'map' ? `Touche un pays${NBSP}!` : `Touche un drapeau${NBSP}!`), 600);
     }());

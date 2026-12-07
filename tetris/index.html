@@ -124,13 +124,9 @@
         let cleared = Math.min(LEVELS.length, Math.max(0, Number(Kit.store.get('stacky-cleared', 0)) || 0));
         const save = () => { levelStore.set(level); Kit.store.set('stacky-cleared', cleared); };
 
-        const start = $('#start'), pick = $('#pick'), game = $('#game');
+        const pick = $('#pick'), game = $('#game');
         const board = $('#board'), ctx = board.getContext('2d'), nextCv = $('#next'), nextCtx = nextCv.getContext('2d');
-        Kit.topbar();
-        const modeBar = Kit.modes([
-            { id: 'game', ico: '🧱', en: 'Play',   fr: 'Jouer',   color: '#9B6CF0', onSelect: () => play(level) },
-            { id: 'pick', ico: '🔢', en: 'Levels', fr: 'Niveaux', color: '#FF9F43', onSelect: openPick }
-        ]);
+        Kit.topbar({ onBack: () => play(level) });
 
         // ---------- Smiley jelly blocks ----------
         function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -400,7 +396,6 @@
             level = n;
             lines = 0; busy = false; bag = []; nextId = null; grid = emptyGrid(); piece = null;
             save();
-            modeBar.set('game');
             Kit.show(game, { back: false });
             applyLevelLook();
             resize();
@@ -413,11 +408,12 @@
         }
         Kit.onLeave(game, () => { running = false; piece = null; busy = false; });
         function openPick() {
-            modeBar.set('pick');
-            Kit.show(pick, { back: false });
+            Kit.show(pick, { back: true });
             Kit.tint('#E6E0FF');
             Kit.picker($('#picker'), { count: LEVELS.length, open: n => n <= cleared, onPick: play });
         }
+        $('#level-badge').style.cursor = 'pointer';
+        $('#level-badge').addEventListener('click', () => { sfx.pop(); openPick(); });
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) running = false;
             else if (!game.hidden && !running) { running = true; lastTime = 0; requestAnimationFrame(loop); }

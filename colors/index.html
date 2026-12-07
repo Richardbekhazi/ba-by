@@ -186,18 +186,21 @@
         function smile(btn, ms) { btn.classList.add('happy'); clearTimeout(btn._smile); btn._smile = setTimeout(() => btn.classList.remove('happy'), ms || 900); }
         const tintFor = c => Kit.tint(c.id === 'white' ? '#EEF1F6' : c.hex + '44');
 
-        const start = $('#start'), explore = $('#explore'), find = $('#find'), mix = $('#mix'), paint = $('#paint');
+        const explore = $('#explore'), find = $('#find'), mix = $('#mix'), paint = $('#paint');
+        const modeParam = new URLSearchParams(location.search).get('mode') || 'paint';
+        const TITLES = {
+            paint:   ['Paint the Picture', "Peins l'image"],
+            mix:     ['Mix Colors', 'Mélange les couleurs'],
+            jellies: ['Color Jellies', 'Gelées de couleurs'],
+            find:    ['Find the Color', 'Trouve la couleur']
+        };
+        const titlePair = TITLES[modeParam] || TITLES.paint;
+        document.documentElement.dataset.titleFr = titlePair[1];
+        document.title = T(...titlePair);
         Kit.topbar();
-        const modeBar = Kit.modes([
-            { id: 'paint',   ico: '🎨', en: 'Paint',   fr: 'Peindre',  color: '#FF9A2E', onSelect: openPaint },
-            { id: 'mix',     ico: '🧪', en: 'Mix',     fr: 'Mélanger', color: '#9B6CF0', onSelect: openMix },
-            { id: 'explore', ico: '🫧', en: 'Jellies', fr: 'Gelées',   color: '#FF5A5F', onSelect: openExplore },
-            { id: 'find',    ico: '🔍', en: 'Find',    fr: 'Trouve',   color: '#4CC26A', onSelect: openFind }
-        ]);
 
         // ---------------- 🎨 EXPLORE ----------------
         function openExplore() {
-            modeBar.set('explore');
             Kit.show(explore, { back: false });
             $('#explore-grid').innerHTML = MEET.map((c, i) => jellyButton(c, i, { name: true, hint: true })).join('');
             say('Tap a jelly!', `Touche une gelée${NBSP}!`);
@@ -265,7 +268,7 @@
             Kit.later(newFind, wait);
         });
         $('#find-say').addEventListener('click', sayFind);
-        function openFind() { modeBar.set('find'); Kit.show(find, { back: false }); findWon = 0; newFind(); }
+        function openFind() { Kit.show(find, { back: false }); findWon = 0; newFind(); }
 
         // ---------------- 🧪 MIX ----------------
         // Tap a paint: a drop flies into the bowl. Tap a second one: the bowl swirls and a jelly
@@ -296,7 +299,6 @@
             $('#mix-name').textContent = '';
         }
         function openMix() {
-            modeBar.set('mix');
             Kit.show(mix, { back: false });
             emptyBowl();
             $('#paints').innerHTML = PAINTS.map((c, i) => `<button type="button" class="jelly paint" data-id="${c.id}" style="--cd:${c.label || c.dark};animation-delay:${i * 0.04}s" aria-label="${nameOf(c)}">${jellyArt(c, i)}<span class="jelly-name">${nameOf(c)}</span></button>`).join('');
@@ -515,7 +517,6 @@
         $('#next-pic').addEventListener('click', () => { picIndex = randomPicture(); $('#picture')._done = false; renderPicture(); sfx.whoosh(); });
         $('#clear-pic').addEventListener('click', () => { $('#picture')._done = false; renderPicture(); sfx.splash(); });
         function openPaint() {
-            modeBar.set('paint');
             Kit.show(paint, { back: false });
             Kit.tint('#FFF1D6');
             $('#picture')._done = false;
@@ -527,12 +528,16 @@
         }
 
         Kit.onLang(() => {
+            document.title = T(...titlePair);
             if (!explore.hidden) $('#explore-grid').innerHTML = MEET.map((c, i) => jellyButton(c, i, { name: true, hint: true })).join('');
             if (!find.hidden) renderFind();
             if (!mix.hidden) renderRecipes();
             if (!paint.hidden) renderPalette();
         });
-        openPaint();
+        if (modeParam === 'mix') openMix();
+        else if (modeParam === 'jellies') openExplore();
+        else if (modeParam === 'find') openFind();
+        else openPaint();
     }());
     </script>
 </body>

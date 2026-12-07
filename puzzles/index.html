@@ -136,13 +136,13 @@
         const cleared = () => LEVEL_START.filter((s, l) => s + themesIn(l) <= best).length;
         const resumeStep = () => (best >= STEPS.length ? LEVEL_START[LEVEL_PIECES.length - 1] : best);
 
-        const start = $('#start'), pick = $('#pick'), shapes = $('#shapes'), pictures = $('#pictures');
-        Kit.topbar();
-        const modeBar = Kit.modes([
-            { id: 'shapes',   ico: '⭐', en: 'Shapes',   fr: 'Formes',  color: '#2EC4B6', onSelect: () => openShapes(resumeStep()) },
-            { id: 'pictures', ico: '🖼️', en: 'Pictures', fr: 'Images',  color: '#A66BFF', onSelect: openPictures },
-            { id: 'pick',     ico: '🔢', en: 'Levels',   fr: 'Niveaux', color: '#FF9F43', onSelect: openPick }
-        ]);
+        const pick = $('#pick'), shapes = $('#shapes'), pictures = $('#pictures');
+        const modeParam = new URLSearchParams(location.search).get('mode') || 'shapes';
+        const isPic = modeParam === 'pictures';
+        const titlePair = isPic ? ['Picture Puzzles', "Casse-tête d'images"] : ['Shape Puzzles', 'Casse-tête de formes'];
+        document.documentElement.dataset.titleFr = titlePair[1];
+        document.title = T(...titlePair);
+        Kit.topbar({ onBack: () => openShapes(step) });
 
         // ---------- Dragging (one finger or mouse, snaps or slides back) ----------
         let drag = null;
@@ -279,7 +279,7 @@
             }, 500);
         }
         $('#shape-next').addEventListener('click', () => { sfx.pop(); loadShape(step + 1 >= STEPS.length ? LEVEL_START[LEVEL_PIECES.length - 1] : step + 1); });
-        function openShapes(n) { modeBar.set('shapes'); Kit.show(shapes, { back: false }); loadShape(n); say("Let's play!", `On joue${NBSP}!`); }
+        function openShapes(n) { Kit.show(shapes, { back: false }); loadShape(n); say("Let's play!", `On joue${NBSP}!`); }
         Kit.onLeave(shapes, () => { clearTimeout(hintTimer); endDrag(null); });
 
         // ---------------- 🖼️ PICTURE PUZZLES ----------------
@@ -377,23 +377,25 @@
             }, 400);
         }
         $('#pic-next').addEventListener('click', () => { sfx.pop(); picIndex = (picIndex + 1) % PICS.length; loadPicture(); });
-        function openPictures() { modeBar.set('pictures'); Kit.show(pictures, { back: false }); picWon = 0; loadPicture(); say('Put the picture back together!', `Reconstruis l'image${NBSP}!`); }
+        function openPictures() { Kit.show(pictures, { back: false }); picWon = 0; loadPicture(); say('Put the picture back together!', `Reconstruis l'image${NBSP}!`); }
         Kit.onLeave(pictures, () => endDrag(null));
 
-        // ---------------- PICKER ----------------
+        // ---------------- PICKER (parent shortcut: tap level badge) ----------------
         function openPick() {
-            modeBar.set('pick');
-            Kit.show(pick, { back: false });
+            Kit.show(pick, { back: true });
             Kit.tint('#DCF6EE');
             Kit.picker($('#picker'), { count: LEVEL_PIECES.length, open: n => n <= cleared(), onPick: n => openShapes(LEVEL_START[n]) });
         }
+        $('#shapes-level').style.cursor = 'pointer';
+        $('#shapes-level').addEventListener('click', () => { sfx.pop(); openPick(); });
         window.addEventListener('resize', () => {
             if (drag) endDrag(null);
             if (!shapes.hidden && !placed) loadShape(step);
             if (!pictures.hidden && !picPlaced) loadPicture();
         });
-        Kit.onLang(() => { if (!shapes.hidden) renderShapeHud(); if (!pick.hidden) openPick(); });
-        openShapes(resumeStep());
+        Kit.onLang(() => { document.title = T(...titlePair); if (!shapes.hidden) renderShapeHud(); if (!pick.hidden) openPick(); });
+        if (isPic) openPictures();
+        else openShapes(resumeStep());
     }());
     </script>
 </body>

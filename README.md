@@ -7,41 +7,20 @@ It is a plain static site (HTML, CSS and JavaScript, no build step) hosted on **
 
 ## 🎮 Games
 
-The homepage groups the games into three sections. Each game lives in its own folder
-with its own `index.html`, so its address is `https://ba-by.ca/<folder>/`.
+The homepage organizes every game into six clear sections so toddlers can tap once and play
+immediately with no sub-menus or top mode bars:
+**Animals & Nature**, **Music & Instruments**, **Paint, Colors & Pretend**,
+**Letters, Numbers & World**, **Puzzles & Blocks**, and **Action & Run**.
 
-### 📚 Learn & Play
+Each game folder lives at `https://ba-by.ca/<folder>/` (and multi-mode folders expose each
+standalone game directly via `?mode=...`):
 
-| Game | Folder | What it is |
-| --- | --- | --- |
-| ABC Time | `/abc/` | Pop letter balloons, meet the letters and find the picture (see below) |
-| Colors | `/colors/` | Paint a picture, mix colors, meet and find jelly colour friends (see below) |
-| Numbers | `/numbers/` | Feed the animals, Play (tap numbers for a burst of fun) and Count (see below) |
-| Music Box | `/sounds/` | Rainbow xylophone with songs, real instruments and an animal choir |
-| Animal Safari | `/animals/` | Farm, wild and faraway animals with real sounds, plus a listening game |
-| Flags & Capitals | `/flags/` | Tap one of 24 hand-drawn flags or countries on the world map to hear the country and its capital (EN/FR) |
-| Puzzles | `/puzzles/` | Shape puzzles (12 levels) and picture puzzles (see below) |
-
-### 🫶 Gentle Play
-
-| Game | Folder | What it is |
-| --- | --- | --- |
-| Animal Wash | `/animal-wash/` | Scrub, rinse, dry and dress up a puppy, piglet, kitten or bunny |
-| Little Car Garage | `/car-garage/` | Wash, fix, paint and drive a car, bus or truck |
-| My Tiny Garden | `/tiny-garden/` | Plant, water, give sunshine and harvest, day or night |
-| Finger Painting | `/finger-paint/` | Crayons, rainbow, sparkles, bubbles and stamps, with music |
-
-### 🚀 Action Games
-
-| Game | Folder | What it is |
-| --- | --- | --- |
-| Bubble Hero | `/bubbles/` | Pop the Grumpies with bubbles (see below) |
-| Jump! | `/rooftoprush/` | Kitty's rooftop adventure: run, jump and collect fish across 5 worlds |
-| Rooftop Santa | `/rooftopsanta/` | Run the snowy rooftops and grab presents (see below) |
-| Bunny Hop | `/bunny-hop/` | Endless meadow run: tap to hop over mushrooms and snails (see below) |
-| Melody Tiles | `/melody-tiles/` | Tap falling tiles to play songs: Easy and Challenge (see below) |
-| Fruit Slice | `/fruit-slice/` | Swipe to slice flying fruit: Fruit Rush and Picnic (see below) |
-| Tetris (Stacky Smiles) | `/tetris/` | Stack the smiley blocks to make lines, 6 levels (see below) |
+- **Animals & Nature:** Animal Sounds (`/animals/` — Farm, Wild & Far Away merged on one page), Guess the Animal (`/animals/?mode=quiz`), Animal Wash (`/animal-wash/`), My Tiny Garden (`/tiny-garden/`)
+- **Music & Instruments:** Instruments (`/sounds/?mode=instruments` — 18 instruments), Rainbow Xylophone (`/sounds/?mode=xylophone`), Animal Choir (`/sounds/?mode=choir`), Melody Tiles (`/melody-tiles/?mode=easy`), Melody Challenge (`/melody-tiles/?mode=challenge`)
+- **Paint, Colors & Pretend:** Finger Painting (`/finger-paint/`), Paint the Picture (`/colors/?mode=paint`), Mix Colors (`/colors/?mode=mix`), Color Jellies (`/colors/?mode=jellies`), Find the Color (`/colors/?mode=find`), Little Car Garage (`/car-garage/`)
+- **Letters, Numbers & World:** Letter Balloons (`/abc/?mode=balloons`), Meet the Letters (`/abc/?mode=meet`), Find the Picture (`/abc/?mode=find`), Feed the Animals (`/numbers/?mode=feed`), Number Pop (`/numbers/?mode=play`), How Many? (`/numbers/?mode=count`), Flags & Capitals (`/flags/?mode=flags`), World Map (`/flags/?mode=map`)
+- **Puzzles & Blocks:** Shape Puzzles (`/puzzles/?mode=shapes`), Picture Puzzles (`/puzzles/?mode=pictures`), Stacky Smiles (`/tetris/`)
+- **Action & Run:** Fruit Picnic (`/fruit-slice/?mode=picnic`), Fruit Rush (`/fruit-slice/?mode=rush`), Bunny Stroll (`/bunny-hop/?mode=stroll`), Bunny Dash (`/bunny-hop/?mode=dash`), Bubble Hero (`/bubbles/`), Jump! (`/rooftoprush/`), Rooftop Santa (`/rooftopsanta/`)
 
 ---
 

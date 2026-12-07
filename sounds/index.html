@@ -111,23 +111,51 @@
         'use strict';
         const { T, $, sfx, say } = Kit;
         const NBSP = ' ';
+        const XYLO_SVG = '<svg viewBox="0 0 64 64" width="60" height="60" aria-hidden="true"><rect x="4" y="14" width="9" height="40" rx="4" fill="#FF5A5F"/><rect x="15" y="17" width="9" height="35" rx="4" fill="#FF9A2E"/><rect x="26" y="20" width="9" height="30" rx="4" fill="#FFC93B"/><rect x="37" y="23" width="9" height="25" rx="4" fill="#4CC26A"/><rect x="48" y="26" width="9" height="20" rx="4" fill="#3D9BF0"/><rect x="6" y="31" width="52" height="4" rx="2" fill="#8C5A3C" opacity="0.55"/></svg>';
+        const SYNTH_INST = {
+            maracas: () => {
+                [0, 0.16, 0.3, 0.5, 0.66, 0.8].forEach((at, k) => Kit.noise({ at, dur: k % 3 === 2 ? 0.14 : 0.08, freq: 3200, q: 1.2, type: 'bandpass', vol: 0.18 }));
+                return 1000;
+            },
+            banjo: () => {
+                [392, 493.88, 587.33, 783.99, 587.33, 493.88, 783.99].forEach((f, i) => {
+                    Kit.tone(f, { at: i * 0.13, dur: 0.28, vol: 0.13, type: 'triangle' });
+                    Kit.tone(f * 2, { at: i * 0.13, dur: 0.12, vol: 0.05, type: 'sawtooth' });
+                });
+                return 1150;
+            },
+            accordion: () => {
+                [[261.63, 329.63, 392], [293.66, 349.23, 440], [261.63, 329.63, 392]].forEach((ch, i) => {
+                    ch.forEach(f => {
+                        Kit.tone(f, { at: i * 0.36, dur: 0.34, vol: 0.06, type: 'sawtooth', vibrato: 3 });
+                        Kit.tone(f * 1.004, { at: i * 0.36, dur: 0.34, vol: 0.05, type: 'triangle' });
+                    });
+                });
+                return 1200;
+            }
+        };
         const INSTRUMENTS = [
             ['Piano', 'Piano', '🎹', '#E1F5FE', 'piano'], ['Drums', 'Tambour', '🥁', '#FCE4EC', 'drum'], ['Bell', 'Cloche', '🔔', '#FFF9C4', 'bell'],
             ['Guitar', 'Guitare', '🎸', '#E8F5E9', 'guitar'], ['Trumpet', 'Trompette', '🎺', '#FFF3E0', 'trumpet'], ['Violin', 'Violon', '🎻', '#F3E5F5', 'violin'],
-            ['Xylophone', 'Xylophone', '🪘', '#E0F2F1', 'xylophone'], ['Saxophone', 'Saxophone', '🎷', '#FFFDE7', 'saxophone'], ['Harp', 'Harpe', 'icons/harp.png', '#F3E5F5', 'harp'],
+            ['Xylophone', 'Xylophone', XYLO_SVG, '#E0F2F1', 'xylophone'], ['Saxophone', 'Saxophone', '🎷', '#FFFDE7', 'saxophone'], ['Harp', 'Harpe', 'icons/harp.png', '#F3E5F5', 'harp'],
             ['Flute', 'Flûte', '🪈', '#E0F7FA', 'flute'], ['Cello', 'Violoncelle', '🎻', '#EFEBE9', 'cello'], ['Clarinet', 'Clarinette', 'icons/clarinet.png', '#E0F2F1', 'clarinet'],
-            ['Trombone', 'Trombone', '🎺', '#FFF3E0', 'trombone'], ['Tuba', 'Tuba', '📯', '#FFF9C4', 'tuba'], ['Triangle', 'Triangle', 'icons/triangle.png', '#F1F8E9', 'triangle']
+            ['Trombone', 'Trombone', '🎺', '#FFF3E0', 'trombone'], ['Tuba', 'Tuba', '📯', '#FFF9C4', 'tuba'], ['Triangle', 'Triangle', 'icons/triangle.png', '#F1F8E9', 'triangle'],
+            ['Maracas', 'Maracas', '🪇', '#FFF3E0', 'synth:maracas'], ['Banjo', 'Banjo', '🪕', '#E8F5E9', 'synth:banjo'], ['Accordion', 'Accordéon', '🪗', '#FCE4EC', 'synth:accordion']
         ].map(([name, fr, pic, bg, file]) => ({ name, fr, pic, bg, file }));
         const picHtml = i => i.pic.endsWith('.png') ? `<img src="${i.pic}" alt="">` : i.pic;
         const nameOf = i => T(i.name, i.fr);
 
-        const start = $('#start'), inst = $('#inst'), xylo = $('#xylo-screen'), choir = $('#choir-screen');
+        const inst = $('#inst'), xylo = $('#xylo-screen'), choir = $('#choir-screen');
+        const modeParam = new URLSearchParams(location.search).get('mode') || 'instruments';
+        const TITLES = {
+            instruments: ['Instruments', 'Instruments'],
+            xylophone:   ['Rainbow Xylophone', 'Xylophone arc-en-ciel'],
+            choir:       ['Animal Choir', 'Chœur des animaux']
+        };
+        const titlePair = TITLES[modeParam] || TITLES.instruments;
+        document.documentElement.dataset.titleFr = titlePair[1];
+        document.title = T(...titlePair);
         Kit.topbar();
-        const modeBar = Kit.modes([
-            { id: 'xylo',  ico: '🌈', en: 'Xylophone',   fr: 'Xylophone',   color: '#9B6CF0', onSelect: openXylo },
-            { id: 'inst',  ico: '🎺', en: 'Instruments', fr: 'Instruments', color: '#FF9F43', onSelect: openInst },
-            { id: 'choir', ico: '🐸', en: 'Choir',       fr: 'Chorale',     color: '#4CC26A', onSelect: openChoir }
-        ]);
 
         // Little music notes float up from whatever is playing.
         function notes(el, n) {
@@ -168,6 +196,12 @@
             const token = playToken;
             Kit.later(() => {
                 if (token !== playToken || Kit.muted) return;
+                if (item.file.startsWith('synth:')) {
+                    const ms = SYNTH_INST[item.file.slice(6)]();
+                    notes(btn, 5);
+                    Kit.later(() => { if (token === playToken) btn.classList.remove('playing'); }, ms);
+                    return;
+                }
                 const a = new Audio(`play/${item.file}.mp3`);
                 audio = a;
                 a.onended = () => { if (token === playToken) btn.classList.remove('playing'); };
@@ -176,7 +210,6 @@
             }, 700);
         });
         function openInst() {
-            modeBar.set('inst');
             Kit.show(inst, { back: false });
             Kit.tint('#FFF0D9');
             $('#inst-grid').innerHTML = INSTRUMENTS.map((x, i) =>
@@ -260,7 +293,7 @@
             renderXylo();
             if (song.notes.length) say('Tap the glowing bar!', `Touche la barre qui brille${NBSP}!`);
         });
-        function openXylo() { modeBar.set('xylo'); Kit.show(xylo, { back: false }); Kit.tint('#EFE6FF'); renderXylo(); say('Tap the colors to make music!', `Touche les couleurs pour faire de la musique${NBSP}!`); }
+        function openXylo() { Kit.show(xylo, { back: false }); Kit.tint('#EFE6FF'); renderXylo(); say('Tap the colors to make music!', `Touche les couleurs pour faire de la musique${NBSP}!`); }
 
         // ---------------- 🐸 ANIMAL CHOIR ----------------
         const SINGERS = [
@@ -293,14 +326,17 @@
             CHOIR_SONG.forEach((n, k) => Kit.later(() => { if (n >= 0) singNote(n, 0.42); }, 300 + k * 430));
             Kit.later(() => { sfx.cheer(); Kit.burstFrom($('#choir'), ['#FFD54A', '#FF6B8B', '#4CC26A'], 40); }, 300 + CHOIR_SONG.length * 430);
         });
-        function openChoir() { modeBar.set('choir'); Kit.show(choir, { back: false }); Kit.tint('#E4F6DF'); renderChoir(); say('Tap an animal to hear it sing!', `Touche un animal pour l'entendre chanter${NBSP}!`); }
+        function openChoir() { Kit.show(choir, { back: false }); Kit.tint('#E4F6DF'); renderChoir(); say('Tap an animal to hear it sing!', `Touche un animal pour l'entendre chanter${NBSP}!`); }
 
         Kit.onLang(() => {
+            document.title = T(...titlePair);
             if (!inst.hidden) $('#inst-grid').querySelectorAll('.inst').forEach(b => { const x = INSTRUMENTS[Number(b.dataset.i)]; b.querySelector('.name').textContent = nameOf(x); b.setAttribute('aria-label', nameOf(x)); });
             if (!xylo.hidden) renderXylo();
             if (!choir.hidden) renderChoir();
         });
-        openXylo();
+        if (modeParam === 'xylophone') openXylo();
+        else if (modeParam === 'choir') openChoir();
+        else openInst();
     }());
     </script>
 </body>
