@@ -460,6 +460,10 @@
             .choices .num { --size: min(104px, calc((100vw - 200px - (var(--k, 5) - 1) * var(--gap)) / var(--k, 5))); }
         }
 
+        /* Big screens: scale the counting games up so the targets are big and easy to tap */
+        @media (min-width: 700px) and (min-height: 680px) { #count-screen > *, #feed-screen > * { zoom: 1.3; } }
+        @media (min-width: 700px) and (min-height: 980px), (min-width: 1200px) and (min-height: 860px) { #count-screen > *, #feed-screen > * { zoom: 1.6; } }
+
         /* 🥕 FEED MODE */
         .feed-stage {
             display: flex;

@@ -24,7 +24,8 @@
         .jelly-name { font-family: 'Fredoka One', system-ui, sans-serif; font-size: clamp(1.05rem, 3.5vw, 1.4rem); color: var(--cd); }
         .jelly-hint { position: absolute; top: -6px; right: 6%; font-size: 1.8rem; }
         .jelly-grid { width: 100%; max-width: 960px; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 16px 12px; }
-        .find-grid { width: 100%; max-width: 760px; display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 16px; }
+        .find-grid { width: 100%; max-width: 980px; margin-bottom: auto; padding-top: 2vh; display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 16px; }
+        .find-grid .jelly svg { max-width: clamp(110px, 32vh, 270px); }
 
         /* Mix: a big bowl; drops fly in, swirl, and a jelly of the new colour jumps out */
         .bowl-wrap { position: relative; width: clamp(240px, 36vh, 380px); aspect-ratio: 1.45; margin-top: clamp(60px, 10vh, 110px); }
