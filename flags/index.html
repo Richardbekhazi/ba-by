@@ -128,6 +128,10 @@
             s += R(0, 0, 22.2, 22.2, '#0D5EAF') + R(8.9, 0, 4.44, 22.2, '#fff') + R(0, 8.9, 22.2, 4.44, '#fff');
             return s;
         }
+        // Nordic cross: background, cross colour, optional inner cross colour.
+        const NORDIC = (bg, c1, c2) => R(0, 0, 60, 40, bg) + (c2
+            ? R(16, 0, 10, 40, c1) + R(0, 15, 60, 10, c1) + R(18.5, 0, 5, 40, c2) + R(0, 17.5, 60, 5, c2)
+            : R(17, 0, 7, 40, c1) + R(0, 16.5, 60, 7, c1));
         function korea() {
             const bar = (x, y, rot, pattern) => {
                 // pattern: three bars, each 1 = full, 0 = broken
@@ -179,20 +183,71 @@
                 C(11, 20, 3.6, '#FCD116') + Array.from({ length: 8 }, (_, i) => `<line x1="11" y1="20" x2="${(11 + Math.cos(i * Math.PI / 4) * 6.5).toFixed(2)}" y2="${(20 + Math.sin(i * Math.PI / 4) * 6.5).toFixed(2)}" stroke="#FCD116" stroke-width="1.2"/>`).join('') +
                 star(3.5, 5, 1.6, '#FCD116') + star(3.5, 35, 1.6, '#FCD116') + star(28, 20, 1.6, '#FCD116'),
             au: R(0, 0, 60, 40, '#012169') + UNION(30, 20) + star(15, 30.5, 4.2, '#fff') + star(45, 32, 2.2, '#fff') + star(39, 18, 2.2, '#fff') + star(45, 8, 2.2, '#fff') + star(51, 16, 2.2, '#fff') + star(48, 22, 1.2, '#fff'),
-            tr: R(0, 0, 60, 40, '#E30A17') + C(22, 20, 10, '#fff') + C(24.5, 20, 8, '#E30A17') + star(35, 20, 4.4, '#fff', -18)
+            tr: R(0, 0, 60, 40, '#E30A17') + C(22, 20, 10, '#fff') + C(24.5, 20, 8, '#E30A17') + star(35, 20, 4.4, '#fff', -18),
+            cl: R(0, 0, 60, 20, '#fff') + R(0, 20, 60, 20, '#D52B1E') + R(0, 0, 20, 20, '#0039A6') + star(10, 10.5, 4.5, '#fff'),
+            pe: V3('#D91023', '#fff', '#D91023'),
+            co: R(0, 0, 60, 20, '#FCD116') + R(0, 20, 60, 10, '#003893') + R(0, 30, 60, 10, '#CE1126'),
+            ve: H3('#FFCC00', '#00247D', '#CF142B') + Array.from({ length: 8 }, (_, i) => { const a = (200 + i * 20) * Math.PI / 180; return star(30 + Math.cos(a) * 8, 23 + Math.sin(a) * 8, 1.3, '#fff'); }).join(''),
+            cu: Array.from({ length: 5 }, (_, i) => R(0, i * 8, 60, 8.05, i % 2 ? '#fff' : '#002A8F')).join('') + '<polygon points="0,0 26,20 0,40" fill="#CF142B"/>' + star(8.7, 20.5, 4.2, '#fff'),
+            jm: R(0, 0, 60, 40, '#009B3A') + '<polygon points="0,0 30,20 0,40" fill="#000"/><polygon points="60,0 30,20 60,40" fill="#000"/>' + '<path d="M0 0 L60 40 M60 0 L0 40" stroke="#FED100" stroke-width="5"/>',
+            ie: V3('#169B62', '#fff', '#FF883E'),
+            be: V3('#000', '#FDDA24', '#EF3340'),
+            nl: H3('#AE1C28', '#fff', '#21468B'),
+            ch: R(0, 0, 60, 40, '#DA291C') + R(26, 9, 8, 22, '#fff') + R(19, 16, 22, 8, '#fff'),
+            at: H3('#C8102E', '#fff', '#C8102E'),
+            pl: R(0, 0, 60, 20, '#fff') + R(0, 20, 60, 20, '#DC143C'),
+            se: NORDIC('#006AA7', '#FECC00'),
+            no: NORDIC('#BA0C2F', '#fff', '#00205B'),
+            dk: NORDIC('#C8102E', '#fff'),
+            fi: NORDIC('#fff', '#002F6C'),
+            is: NORDIC('#02529C', '#fff', '#DC1E35'),
+            ua: R(0, 0, 60, 20, '#0057B7') + R(0, 20, 60, 20, '#FFD700'),
+            ru: H3('#fff', '#0039A6', '#D52B1E'),
+            ro: V3('#002B7F', '#FCD116', '#CE1126'),
+            hu: H3('#CE2939', '#fff', '#477050'),
+            cz: R(0, 0, 60, 20, '#fff') + R(0, 20, 60, 20, '#D7141A') + '<polygon points="0,0 30,20 0,40" fill="#11457E"/>',
+            ke: R(0, 0, 60, 40, '#fff') + R(0, 0, 60, 12, '#000') + R(0, 14, 60, 12, '#BB0000') + R(0, 28, 60, 12, '#006600') +
+                '<path d="M23 6 L37 34 M37 6 L23 34" stroke="#fff" stroke-width="1.4"/>' +
+                '<ellipse cx="30" cy="20" rx="5.5" ry="12" fill="#BB0000" stroke="#000" stroke-width="1.6"/>' + '<ellipse cx="30" cy="20" rx="1.4" ry="5" fill="#fff"/>',
+            et: H3('#078930', '#FCDD09', '#DA121A') + C(30, 20, 8, '#0F47AF') + star(30, 20.5, 6, '#FCDD09'),
+            gh: H3('#CE1126', '#FCD116', '#006B3F') + star(30, 20.5, 6, '#000'),
+            sn: V3('#00853F', '#FDEF42', '#E31B23') + star(30, 20.5, 6, '#00853F'),
+            dz: R(0, 0, 30, 40, '#006233') + R(30, 0, 30, 40, '#fff') + '<path fill-rule="evenodd" fill="#D21034" d="M21 20 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z M25 20 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z"/>' + star(34, 20, 3.8, '#D21034', -18),
+            tn: R(0, 0, 60, 40, '#E70013') + C(30, 20, 10, '#fff') + C(30, 20, 7, '#E70013') + C(32, 20, 5.6, '#fff') + star(32.6, 20, 3.8, '#E70013', -18),
+            sa: R(0, 0, 60, 40, '#006C35') + '<path d="M17 18 q3 -6 6 0 t6 0 t6 0 t6 0 t3 -1" stroke="#fff" stroke-width="1.6" fill="none"/>' + R(16, 27, 28, 1.8, '#fff') + R(40, 25.5, 1.6, 4.8, '#fff'),
+            jo: H3('#000', '#fff', '#007A3D') + '<polygon points="0,0 30,20 0,40" fill="#CE1126"/>' + star(9.5, 20.5, 3, '#fff'),
+            ae: R(0, 0, 60, 40, '#fff') + R(0, 0, 60, 13.34, '#00732F') + R(0, 26.66, 60, 13.34, '#000') + R(0, 0, 15, 40, '#FF0000'),
+            ci: V3('#F77F00', '#fff', '#009E60'),
+            cm: V3('#007A5E', '#CE1126', '#FCD116') + star(30, 20.5, 5, '#FCD116'),
+            tz: R(0, 0, 60, 40, '#1EB53A') + '<polygon points="60,0 60,40 0,40" fill="#00A3DD"/>' +
+                '<path d="M-2 41.5 L62 -1.5" stroke="#FCD116" stroke-width="14"/><path d="M-2 41.5 L62 -1.5" stroke="#000" stroke-width="9"/>',
+            id: R(0, 0, 60, 20, '#CE1126') + R(0, 20, 60, 20, '#fff'),
+            th: R(0, 0, 60, 40, '#A51931') + R(0, 6.67, 60, 26.66, '#F4F5F8') + R(0, 13.33, 60, 13.34, '#2D2A4A'),
+            vn: R(0, 0, 60, 40, '#DA251D') + star(30, 21, 9, '#FFFF00'),
+            pk: R(0, 0, 15, 40, '#fff') + R(15, 0, 45, 40, '#01411C') + C(37.5, 21, 9.5, '#fff') + C(40.5, 18.5, 8.5, '#01411C') + star(43, 15.5, 3.4, '#fff', -30),
+            bd: R(0, 0, 60, 40, '#006A4E') + C(27, 20, 9, '#F42A41'),
+            nz: R(0, 0, 60, 40, '#012169') + UNION(30, 20) +
+                [[45, 33, 2.7], [39, 18, 2.4], [45, 7.5, 2.2], [51, 15.5, 2.4]].map(([x, y, r]) => star(x, y, r, '#fff') + star(x, y, r * 0.68, '#C8102E')).join('')
         };
         const svgOf = id => `<svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true">${SVG[id]}</svg>`;
 
         // name: [English, French (no article), French with article], capital: [English, French]
         const F = (id, en, fr, frThe, capEn, capFr) => ({ id, en, fr, frThe, capEn, capFr });
         // ISO numeric code (as in the Natural Earth map) and capital [longitude, latitude].
-        const GEO = { ca: [124, -75.7, 45.4], us: [840, -77, 38.9], mx: [484, -99.1, 19.4], br: [76, -47.9, -15.8], ar: [32, -58.4, -34.6], fr: [250, 2.35, 48.86], gb: [826, -0.13, 51.5], it: [380, 12.5, 41.9], es: [724, -3.7, 40.4], de: [276, 13.4, 52.5], pt: [620, -9.14, 38.7], gr: [300, 23.7, 38], lb: [422, 35.5, 33.9], eg: [818, 31.2, 30], ma: [504, -6.8, 34], ng: [566, 7.5, 9.1], za: [710, 28.2, -25.7], in: [356, 77.2, 28.6], cn: [156, 116.4, 39.9], jp: [392, 139.7, 35.7], kr: [410, 127, 37.6], ph: [608, 121, 14.6], au: [36, 149.1, -35.3], tr: [792, 32.9, 39.9] };
+        const GEO = { ca: [124, -75.7, 45.4], us: [840, -77, 38.9], mx: [484, -99.1, 19.4], br: [76, -47.9, -15.8], ar: [32, -58.4, -34.6], fr: [250, 2.35, 48.86], gb: [826, -0.13, 51.5], it: [380, 12.5, 41.9], es: [724, -3.7, 40.4], de: [276, 13.4, 52.5], pt: [620, -9.14, 38.7], gr: [300, 23.7, 38], lb: [422, 35.5, 33.9], eg: [818, 31.2, 30], ma: [504, -6.8, 34], ng: [566, 7.5, 9.1], za: [710, 28.2, -25.7], in: [356, 77.2, 28.6], cn: [156, 116.4, 39.9], jp: [392, 139.7, 35.7], kr: [410, 127, 37.6], ph: [608, 121, 14.6], au: [36, 149.1, -35.3], tr: [792, 32.9, 39.9],
+            cl: [152, -70.67, -33.45], pe: [604, -77.04, -12.05], co: [170, -74.07, 4.71], ve: [862, -66.9, 10.5], cu: [192, -82.37, 23.13], jm: [388, -76.79, 17.99], ie: [372, -6.26, 53.35], be: [56, 4.35, 50.85], nl: [528, 4.9, 52.37], ch: [756, 7.45, 46.95], at: [40, 16.37, 48.21], pl: [616, 21.01, 52.23], se: [752, 18.07, 59.33], no: [578, 10.75, 59.91], dk: [208, 12.57, 55.68], fi: [246, 24.94, 60.17], ua: [804, 30.52, 50.45], ru: [643, 37.62, 55.75], ro: [642, 26.1, 44.43], hu: [348, 19.04, 47.5], cz: [203, 14.42, 50.08], is: [352, -21.94, 64.15], ke: [404, 36.82, -1.29], et: [231, 38.75, 9.03], gh: [288, -0.19, 5.6], sn: [686, -17.47, 14.72], dz: [12, 3.06, 36.75], tn: [788, 10.18, 36.81], sa: [682, 46.72, 24.71], jo: [400, 35.93, 31.95], ae: [784, 54.37, 24.45], ci: [384, -5.28, 6.82], cm: [120, 11.5, 3.87], tz: [834, 35.74, -6.16], id: [360, 106.85, -6.21], th: [764, 100.5, 13.75], vn: [704, 105.85, 21.03], pk: [586, 73.05, 33.69], bd: [50, 90.41, 23.81], nz: [554, 174.78, -41.29] };
         const COUNTRIES = [
             F('ca', 'Canada', 'Canada', 'Le Canada', 'Ottawa', 'Ottawa'),
             F('us', 'United States', 'États-Unis', 'Les États-Unis', 'Washington, D.C.', 'Washington'),
             F('mx', 'Mexico', 'Mexique', 'Le Mexique', 'Mexico City', 'Mexico'),
             F('br', 'Brazil', 'Brésil', 'Le Brésil', 'Brasília', 'Brasília'),
             F('ar', 'Argentina', 'Argentine', "L'Argentine", 'Buenos Aires', 'Buenos Aires'),
+            F('cl', 'Chile', 'Chili', 'Le Chili', 'Santiago', 'Santiago'),
+            F('pe', 'Peru', 'Pérou', 'Le Pérou', 'Lima', 'Lima'),
+            F('co', 'Colombia', 'Colombie', 'La Colombie', 'Bogotá', 'Bogota'),
+            F('ve', 'Venezuela', 'Venezuela', 'Le Venezuela', 'Caracas', 'Caracas'),
+            F('cu', 'Cuba', 'Cuba', 'Cuba', 'Havana', 'La Havane'),
+            F('jm', 'Jamaica', 'Jamaïque', 'La Jamaïque', 'Kingston', 'Kingston'),
             F('fr', 'France', 'France', 'La France', 'Paris', 'Paris'),
             F('gb', 'United Kingdom', 'Royaume-Uni', 'Le Royaume-Uni', 'London', 'Londres'),
             F('it', 'Italy', 'Italie', "L'Italie", 'Rome', 'Rome'),
@@ -200,18 +255,52 @@
             F('de', 'Germany', 'Allemagne', "L'Allemagne", 'Berlin', 'Berlin'),
             F('pt', 'Portugal', 'Portugal', 'Le Portugal', 'Lisbon', 'Lisbonne'),
             F('gr', 'Greece', 'Grèce', 'La Grèce', 'Athens', 'Athènes'),
+            F('tr', 'Turkey', 'Turquie', 'La Turquie', 'Ankara', 'Ankara'),
+            F('ie', 'Ireland', 'Irlande', "L'Irlande", 'Dublin', 'Dublin'),
+            F('be', 'Belgium', 'Belgique', 'La Belgique', 'Brussels', 'Bruxelles'),
+            F('nl', 'Netherlands', 'Pays-Bas', 'Les Pays-Bas', 'Amsterdam', 'Amsterdam'),
+            F('ch', 'Switzerland', 'Suisse', 'La Suisse', 'Bern', 'Berne'),
+            F('at', 'Austria', 'Autriche', "L'Autriche", 'Vienna', 'Vienne'),
+            F('pl', 'Poland', 'Pologne', 'La Pologne', 'Warsaw', 'Varsovie'),
+            F('cz', 'Czechia', 'Tchéquie', 'La Tchéquie', 'Prague', 'Prague'),
+            F('hu', 'Hungary', 'Hongrie', 'La Hongrie', 'Budapest', 'Budapest'),
+            F('ro', 'Romania', 'Roumanie', 'La Roumanie', 'Bucharest', 'Bucarest'),
+            F('ua', 'Ukraine', 'Ukraine', "L'Ukraine", 'Kyiv', 'Kyiv'),
+            F('ru', 'Russia', 'Russie', 'La Russie', 'Moscow', 'Moscou'),
+            F('se', 'Sweden', 'Suède', 'La Suède', 'Stockholm', 'Stockholm'),
+            F('no', 'Norway', 'Norvège', 'La Norvège', 'Oslo', 'Oslo'),
+            F('dk', 'Denmark', 'Danemark', 'Le Danemark', 'Copenhagen', 'Copenhague'),
+            F('fi', 'Finland', 'Finlande', 'La Finlande', 'Helsinki', 'Helsinki'),
+            F('is', 'Iceland', 'Islande', "L'Islande", 'Reykjavík', 'Reykjavik'),
             F('lb', 'Lebanon', 'Liban', 'Le Liban', 'Beirut', 'Beyrouth'),
+            F('jo', 'Jordan', 'Jordanie', 'La Jordanie', 'Amman', 'Amman'),
+            F('sa', 'Saudi Arabia', 'Arabie saoudite', "L'Arabie saoudite", 'Riyadh', 'Riyad'),
+            F('ae', 'United Arab Emirates', 'Émirats arabes unis', 'Les Émirats arabes unis', 'Abu Dhabi', 'Abou Dabi'),
             F('eg', 'Egypt', 'Égypte', "L'Égypte", 'Cairo', 'Le Caire'),
             F('ma', 'Morocco', 'Maroc', 'Le Maroc', 'Rabat', 'Rabat'),
+            F('dz', 'Algeria', 'Algérie', "L'Algérie", 'Algiers', 'Alger'),
+            F('tn', 'Tunisia', 'Tunisie', 'La Tunisie', 'Tunis', 'Tunis'),
+            F('sn', 'Senegal', 'Sénégal', 'Le Sénégal', 'Dakar', 'Dakar'),
+            F('ci', "Côte d'Ivoire", "Côte d'Ivoire", "La Côte d'Ivoire", 'Yamoussoukro', 'Yamoussoukro'),
+            F('gh', 'Ghana', 'Ghana', 'Le Ghana', 'Accra', 'Accra'),
             F('ng', 'Nigeria', 'Nigeria', 'Le Nigeria', 'Abuja', 'Abuja'),
+            F('cm', 'Cameroon', 'Cameroun', 'Le Cameroun', 'Yaoundé', 'Yaoundé'),
+            F('et', 'Ethiopia', 'Éthiopie', "L'Éthiopie", 'Addis Ababa', 'Addis-Abeba'),
+            F('ke', 'Kenya', 'Kenya', 'Le Kenya', 'Nairobi', 'Nairobi'),
+            F('tz', 'Tanzania', 'Tanzanie', 'La Tanzanie', 'Dodoma', 'Dodoma'),
             F('za', 'South Africa', 'Afrique du Sud', "L'Afrique du Sud", 'Pretoria', 'Pretoria'),
+            F('pk', 'Pakistan', 'Pakistan', 'Le Pakistan', 'Islamabad', 'Islamabad'),
             F('in', 'India', 'Inde', "L'Inde", 'New Delhi', 'New Delhi'),
+            F('bd', 'Bangladesh', 'Bangladesh', 'Le Bangladesh', 'Dhaka', 'Dacca'),
+            F('th', 'Thailand', 'Thaïlande', 'La Thaïlande', 'Bangkok', 'Bangkok'),
+            F('vn', 'Vietnam', 'Viêt Nam', 'Le Viêt Nam', 'Hanoi', 'Hanoï'),
             F('cn', 'China', 'Chine', 'La Chine', 'Beijing', 'Pékin'),
             F('jp', 'Japan', 'Japon', 'Le Japon', 'Tokyo', 'Tokyo'),
             F('kr', 'South Korea', 'Corée du Sud', 'La Corée du Sud', 'Seoul', 'Séoul'),
             F('ph', 'Philippines', 'Philippines', 'Les Philippines', 'Manila', 'Manille'),
+            F('id', 'Indonesia', 'Indonésie', "L'Indonésie", 'Jakarta', 'Jakarta'),
             F('au', 'Australia', 'Australie', "L'Australie", 'Canberra', 'Canberra'),
-            F('tr', 'Turkey', 'Turquie', 'La Turquie', 'Ankara', 'Ankara')
+            F('nz', 'New Zealand', 'Nouvelle-Zélande', 'La Nouvelle-Zélande', 'Wellington', 'Wellington')
         ];
         const nameOf = c => T(c.en, c.fr);
         const capOf = c => T(c.capEn, c.capFr);
