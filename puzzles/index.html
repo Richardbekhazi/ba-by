@@ -14,7 +14,7 @@
     <script src="/assets/js/kit.js?v=20261207"></script>
     <style>
         :root { --tint: #DCF6EE; --size: 110px; }
-        .play-area { width: 100%; max-width: 1060px; display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; }
+        .play-area { margin-block: auto; width: 100%; max-width: 1280px; display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; }
         .board, .tray {
             display: grid;
             grid-template-columns: repeat(var(--cols, 3), var(--size));
@@ -153,6 +153,10 @@
             drag = { piece, home: piece.parentElement, next: piece.nextSibling, onDrop, id: event.pointerId, dx: event.clientX - (rect.left + rect.width / 2), dy: event.clientY - (rect.top + rect.height / 2) };
             piece.style.width = rect.width + 'px';
             piece.style.height = rect.height + 'px';
+            // Keep the piece's spot taken while it's dragged, so nothing on screen jumps under the finger.
+            drag.keep = document.createElement('div');
+            drag.keep.style.cssText = `width:${rect.width}px;height:${rect.height}px;visibility:hidden`;
+            piece.parentElement.insertBefore(drag.keep, piece);
             piece.classList.add('dragging');
             document.body.appendChild(piece);
             moveDrag(event);
@@ -180,8 +184,9 @@
             });
             d.piece.classList.remove('dragging');
             d.piece.style.left = d.piece.style.top = d.piece.style.width = d.piece.style.height = '';
-            if (event && slot && d.onDrop(d.piece, slot)) return;
-            d.home.insertBefore(d.piece, d.next && d.next.parentElement === d.home ? d.next : null);
+            if (event && slot && d.onDrop(d.piece, slot)) { d.keep.remove(); return; }
+            d.home.insertBefore(d.piece, d.keep.parentElement === d.home ? d.keep : null);
+            d.keep.remove();
             if (event && slot) { Kit.bounce(d.piece, 'wobble'); sfx.oops(); }
         }
         window.addEventListener('pointermove', moveDrag);
@@ -200,9 +205,10 @@
         function sizeFor(count, cols) {
             const rows = Math.ceil(count / cols);
             const wide = innerWidth > 820;
-            const w = wide ? (Math.min(innerWidth, 1060) - 120) / (cols * 2) : (innerWidth - 80) / cols;
-            const h = wide ? (innerHeight - 230) / rows : (innerHeight - 260) / (rows * 2);
-            return Math.max(56, Math.floor(Math.min(140, w - 12, h - 12)));
+            // Use as much of the screen as we can: big pieces are easier for little hands.
+            const w = wide ? (Math.min(innerWidth, 1280) - 150) / (cols * 2) : (innerWidth - 60) / cols;
+            const h = wide ? (innerHeight - 200) / rows : (innerHeight - 250) / (rows * 2);
+            return Math.max(56, Math.floor(Math.min(innerWidth < 600 ? 170 : 260, w - 12, h - 12)));
         }
 
         // ---------------- ⭐ SHAPE PUZZLES ----------------
@@ -303,7 +309,7 @@
             '<rect width="300" height="300" fill="#DFF4FF"/>' + [0, 1, 2, 3, 4, 5].map(i => `<circle cx="150" cy="230" r="${140 - i * 16}" fill="${['#FF5A5F', '#FF9A2E', '#FFD93B', '#4CC26A', '#3D9BF0', '#9B6CF0'][i]}"/>`).join('')
             + '<circle cx="150" cy="230" r="44" fill="#DFF4FF"/><rect y="230" width="300" height="70" fill="#7ED36B"/>'
             + [50, 150, 250].map((x, i) => `<circle cx="${x}" cy="255" r="16" fill="${['#FF7DB8', '#FFD54A', '#A66BFF'][i]}"/><circle cx="${x}" cy="255" r="6" fill="#fff"/>`).join('')
-        ].map(svg => `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'>${svg}</svg>`)}")`);
+        ].map(svg => `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300' preserveAspectRatio='xMidYMid slice'>${svg}</svg>`)}")`);
         const PIC_LEVELS = [[2, 1], [2, 2], [3, 2], [3, 3]];
         const ROUNDS = 4;
         const picStore = Kit.levelStore('puzzles-picture-level', PIC_LEVELS.length);
