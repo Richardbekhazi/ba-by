@@ -69,7 +69,6 @@
         .map-hint { font-weight: 800; opacity: 0.6; font-size: 0.9rem; margin: 6px 0 0; text-align: center; }
         .map-hint[hidden] { display: none; }
         @media (min-width: 1000px) { .map-hint { display: none; } }
-        @media (max-width: 560px) { #map { width: 1350px; } }
         @media (max-width: 560px) { .flags { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
         @media (prefers-reduced-motion: reduce) { .big-card, .big-card .flag, .card.playing { animation: none; } }
     </style>
@@ -327,10 +326,17 @@
                 $('#map-wrap').innerHTML = `<svg id="map" viewBox="0 0 ${MW} ${MH}" role="img" aria-label="${T('World map', 'Carte du monde')}">
                     <path class="land" d="${land}"/>${on}${pinSvg}</svg>`;
                 mapState = 'ready';
+                centerMap();
             } catch (err) {
                 mapState = 'failed';
                 $('#map-wrap').innerHTML = `<div class="map-msg">${T('The map could not load. Check the internet and try again.', 'La carte n’a pas pu se charger. Vérifie Internet et réessaie.')}</div>`;
             }
+        }
+        // Small screens: start the map centred on the Atlantic so the Americas, Europe and Africa all show.
+        function centerMap() {
+            const wrap = $('#map-wrap'), map = $('#map');
+            if (!map || wrap.hidden) return;
+            wrap.scrollLeft = Math.max(0, map.getBoundingClientRect().width * (160 / 360) - wrap.clientWidth / 2);
         }
         $('#map-wrap').addEventListener('click', e => {
             const n = e.target.closest('[data-c]');
@@ -347,7 +353,7 @@
             $('#view-flags').setAttribute('aria-pressed', String(!isMap));
             $('#view-map').setAttribute('aria-pressed', String(isMap));
             Kit.store.set('flags-view', v);
-            if (isMap) { if (mapState === 'failed') mapState = 'none'; buildMap(); }
+            if (isMap) { if (mapState === 'failed') mapState = 'none'; buildMap(); requestAnimationFrame(centerMap); }
             if (!quiet) { sfx.pop(); Kit.hush(); say(isMap ? 'Tap a country!' : 'Tap a flag!', isMap ? `Touche un pays${NBSP}!` : `Touche un drapeau${NBSP}!`); }
         }
         $('#view-flags').addEventListener('click', () => setView('flags'));
