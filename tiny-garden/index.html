@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Plant seeds, water them, give them sunshine and harvest flowers, strawberries, sunflowers, carrots and tomatoes. Gentle play, no timers.">
     <title>My Tiny Garden</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>ðŸŒ±</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -69,10 +69,10 @@
 </head>
 <body>
     <main class="kit-screen" id="garden-screen">
-        <div class="kit-prompt"><span id="prompt"></span><button type="button" class="kit-say" id="say" aria-label="Say it again" data-fr-aria-label="RÃ©pÃ©ter">ðŸ”Š</button></div>
+        <div class="kit-prompt"><span id="prompt"></span><button type="button" class="kit-say" id="say" aria-label="Say it again" data-fr-aria-label="Répéter">🔊</button></div>
         <section class="garden" id="garden">
-            <span class="cloud" aria-hidden="true">â˜ï¸</span><span class="cloud two" aria-hidden="true">â˜ï¸</span>
-            <span class="sky-thing" id="sky-thing" aria-hidden="true">ðŸŒž</span>
+            <span class="cloud" aria-hidden="true">☁️</span><span class="cloud two" aria-hidden="true">☁️</span>
+            <span class="sky-thing" id="sky-thing" aria-hidden="true">🌞</span>
             <span class="firefly" style="left:20%;top:40%" aria-hidden="true"></span><span class="firefly" style="left:60%;top:30%;animation-delay:-2s" aria-hidden="true"></span><span class="firefly" style="left:80%;top:50%;animation-delay:-4s" aria-hidden="true"></span>
             <div id="pots" style="display:contents"></div>
         </section>
@@ -84,17 +84,17 @@
     (function () {
         'use strict';
         const { T, $, sfx, say } = Kit;
-        const NBSP = 'Â ';
+        const NBSP = ' ';
         const SEEDS = [
-            { id: 'tulip', e: 'ðŸŒ·', name: ['tulip', 'tulipe'], plural: ['tulips', 'tulipes'], visitor: 'ðŸ¦‹' },
-            { id: 'strawberry', e: 'ðŸ“', name: ['strawberry', 'fraise'], plural: ['strawberries', 'fraises'], visitor: 'ðŸž' },
-            { id: 'sunflower', e: 'ðŸŒ»', name: ['sunflower', 'tournesol'], plural: ['sunflowers', 'tournesols'], visitor: 'ðŸ' },
-            { id: 'carrot', e: 'ðŸ¥•', name: ['carrot', 'carotte'], plural: ['carrots', 'carottes'], visitor: 'ðŸ°' },
-            { id: 'tomato', e: 'ðŸ…', name: ['tomato', 'tomate'], plural: ['tomatoes', 'tomates'], visitor: 'ðŸŒ' }
+            { id: 'tulip', e: '🌷', name: ['tulip', 'tulipe'], plural: ['tulips', 'tulipes'], visitor: '🦋' },
+            { id: 'strawberry', e: '🍓', name: ['strawberry', 'fraise'], plural: ['strawberries', 'fraises'], visitor: '🐞' },
+            { id: 'sunflower', e: '🌻', name: ['sunflower', 'tournesol'], plural: ['sunflowers', 'tournesols'], visitor: '🐝' },
+            { id: 'carrot', e: '🥕', name: ['carrot', 'carotte'], plural: ['carrots', 'carottes'], visitor: '🐰' },
+            { id: 'tomato', e: '🍅', name: ['tomato', 'tomate'], plural: ['tomatoes', 'tomates'], visitor: '🐌' }
         ];
         // Each pot grows in 4 steps; it asks for water and sunshine in turn.
         const NEEDS = ['water', 'sun', 'water', 'sun'];
-        const STAGE_PIC = ['', 'ðŸŒ±', 'ðŸŒ¿', null, null];
+        const STAGE_PIC = ['', '🌱', '🌿', null, null];
         const STAGE_SIZE = [40, 52, 70, 64, 104];
         const basket = Kit.store.json('garden-basket', {});
         // The pots are saved too, so the garden is still growing next time.
@@ -111,13 +111,13 @@
 
         function renderBasket(el) {
             const entries = SEEDS.filter(s => basket[s.id]);
-            el.innerHTML = entries.length ? `<span>ðŸ§º</span>` + entries.map(s => `<span>${s.e} ${basket[s.id]}</span>`).join('') : '';
+            el.innerHTML = entries.length ? `<span>🧺</span>` + entries.map(s => `<span>${s.e} ${basket[s.id]}</span>`).join('') : '';
         }
         function renderTools() {
             $('#tools').innerHTML = SEEDS.map(s => `<button type="button" class="tool packet" data-t="seed:${s.id}" aria-pressed="${tool === 'seed:' + s.id}" aria-label="${T(...s.name)}">${s.e}</button>`).join('')
-                + `<button type="button" class="tool" data-t="water" aria-pressed="${tool === 'water'}" aria-label="${T('Watering can', 'Arrosoir')}">ðŸ’§</button>`
-                + `<button type="button" class="tool" data-t="sun" aria-pressed="${tool === 'sun'}" aria-label="${T('Sunshine', 'Soleil')}">â˜€ï¸</button>`
-                + `<button type="button" class="tool" data-t="night" aria-label="${T('Day or night', 'Jour ou nuit')}">${night ? 'ðŸŒž' : 'ðŸŒ™'}</button>`;
+                + `<button type="button" class="tool" data-t="water" aria-pressed="${tool === 'water'}" aria-label="${T('Watering can', 'Arrosoir')}">💧</button>`
+                + `<button type="button" class="tool" data-t="sun" aria-pressed="${tool === 'sun'}" aria-label="${T('Sunshine', 'Soleil')}">☀️</button>`
+                + `<button type="button" class="tool" data-t="night" aria-label="${T('Day or night', 'Jour ou nuit')}">${night ? '🌞' : '🌙'}</button>`;
         }
         function plantPic(p) {
             if (!p) return '';
@@ -126,7 +126,7 @@
         }
         function renderPots(grownIndex) {
             $('#pots').innerHTML = pots.map((p, i) => {
-                const need = !p ? 'ðŸŒ°' : p.stage >= 4 ? 'ðŸ§º' : NEEDS[p.stage] === 'water' ? 'ðŸ’§' : 'â˜€ï¸';
+                const need = !p ? '🌰' : p.stage >= 4 ? '🧺' : NEEDS[p.stage] === 'water' ? '💧' : '☀️';
                 const size = p ? STAGE_SIZE[p.stage] : 0;
                 const visitor = p && p.stage >= 4 ? `<span class="visitor" aria-hidden="true">${seedOf(p.seed).visitor}</span>` : '';
                 return `<button type="button" class="pot" data-i="${i}" aria-label="${potLabel(p)}">
@@ -136,14 +136,14 @@
         }
         function potLabel(p) {
             if (!p) return T('Empty pot. Plant a seed!', `Pot vide. Plante une graine${NBSP}!`);
-            if (p.stage >= 4) return T(`Ready! Tap to pick the ${seedOf(p.seed).name[0]}`, `PrÃªt${NBSP}! Touche pour cueillir`);
+            if (p.stage >= 4) return T(`Ready! Tap to pick the ${seedOf(p.seed).name[0]}`, `Prêt${NBSP}! Touche pour cueillir`);
             return NEEDS[p.stage] === 'water' ? T('Needs water', "A besoin d'eau") : T('Needs sunshine', 'A besoin de soleil');
         }
         function setPrompt() {
             const empty = pots.some(p => !p), ready = pots.some(p => p && p.stage >= 4);
             const line = ready ? ['Tap a grown plant to pick it!', `Touche une plante pour la cueillir${NBSP}!`]
                 : empty ? ['Pick a seed, then tap a pot!', `Choisis une graine, puis touche un pot${NBSP}!`]
-                    : ['Give water ðŸ’§ and sunshine â˜€ï¸!', `Donne de l'eau ðŸ’§ et du soleil â˜€ï¸${NBSP}!`];
+                    : ['Give water 💧 and sunshine ☀️!', `Donne de l'eau 💧 et du soleil ☀️${NBSP}!`];
             $('#prompt').textContent = T(...line);
             return line;
         }
@@ -180,8 +180,8 @@
             if (chosen && chosen !== need) {
                 say(...(need === 'water' ? ['It wanted water!', `Elle voulait de l'eau${NBSP}!`] : ['It wanted sunshine!', `Elle voulait du soleil${NBSP}!`]));
             }
-            if (need === 'water') { effect(potEl, 'drop', 'ðŸ’§', 5); sfx.splash(); }
-            else { effect(potEl, 'ray', 'â˜€ï¸', 1); sfx.sparkle(); }
+            if (need === 'water') { effect(potEl, 'drop', '💧', 5); sfx.splash(); }
+            else { effect(potEl, 'ray', '☀️', 1); sfx.sparkle(); }
             Kit.later(() => {
                 p.stage++;
                 sfx.grow();
@@ -204,7 +204,7 @@
             renderPots();
             const total = Object.values(basket).reduce((a, b) => a + b, 0);
             say(`Yum! ${basket[p.seed]} ${basket[p.seed] === 1 ? s.name[0] : s.plural[0]} in the basket!`, `Miam${NBSP}! ${basket[p.seed]} ${basket[p.seed] === 1 ? s.name[1] : s.plural[1]} dans le panier${NBSP}!`);
-            if (total % 10 === 0) Kit.later(() => { Kit.cheer(T(`ðŸ§º ${total} treasures!`, `ðŸ§º ${total} trÃ©sors${NBSP}!`), 2000); Kit.confetti(110); sfx.fanfare(); }, 800);
+            if (total % 10 === 0) Kit.later(() => { Kit.cheer(T(`🧺 ${total} treasures!`, `🧺 ${total} trésors${NBSP}!`), 2000); Kit.confetti(110); sfx.fanfare(); }, 800);
             afterChange();
         }
         function afterChange() { savePots(); setPrompt(); }
@@ -221,7 +221,7 @@
             if (t === 'night') {
                 night = !night;
                 $('#garden').classList.toggle('night', night);
-                $('#sky-thing').textContent = night ? 'ðŸŒ™' : 'ðŸŒž';
+                $('#sky-thing').textContent = night ? '🌙' : '🌞';
                 sfx.sparkle();
                 say(night ? 'Good night, little garden!' : 'Good morning, sunshine!', night ? `Bonne nuit, petit jardin${NBSP}!` : `Bonjour, soleil${NBSP}!`);
                 renderTools();

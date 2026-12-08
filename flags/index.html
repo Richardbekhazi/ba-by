@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Tap a flag to hear the country and its capital city. A gentle world-flags game for little ones, in English and French.">
     <title>Flags &amp; Capitals</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>ðŸŒ</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -79,12 +79,12 @@
         <h1 class="kit-title" style="--title-shadow:#4FB8FF"><span class="bob" data-fr="Drapeaux">Flags</span> <span class="bob" style="animation-delay:-1.3s" data-fr="et capitales">&amp; Capitals</span></h1>
         <p class="kit-sub" data-fr="Touche un drapeau ou un pays pour entendre sa capitale !">Tap a flag or a country to hear its capital!</p>
         <div class="views" role="group" aria-label="View" data-fr-aria-label="Vue">
-            <button type="button" id="view-flags" aria-pressed="true"><span aria-hidden="true">ðŸ³ï¸</span> <span data-fr="Drapeaux">Flags</span></button>
-            <button type="button" id="view-map" aria-pressed="false"><span aria-hidden="true">ðŸ—ºï¸</span> <span data-fr="Carte">Map</span></button>
+            <button type="button" id="view-flags" aria-pressed="true"><span aria-hidden="true">🏳️</span> <span data-fr="Drapeaux">Flags</span></button>
+            <button type="button" id="view-map" aria-pressed="false"><span aria-hidden="true">🗺️</span> <span data-fr="Carte">Map</span></button>
         </div>
         <div class="flags" id="flags"></div>
-        <div class="map-wrap" id="map-wrap" hidden><div class="map-msg" data-fr="Chargement de la carteâ€¦">Loading the mapâ€¦</div></div>
-        <p class="map-hint" id="map-hint" hidden data-fr="Glisse la carte avec ton doigt ðŸ‘†">Slide the map with your finger ðŸ‘†</p>
+        <div class="map-wrap" id="map-wrap" hidden><div class="map-msg" data-fr="Chargement de la carte…">Loading the map…</div></div>
+        <p class="map-hint" id="map-hint" hidden data-fr="Glisse la carte avec ton doigt 👆">Slide the map with your finger 👆</p>
     </main>
     <div class="big" id="big" hidden><div class="big-card" id="big-card"></div></div>
     <script>
@@ -190,9 +190,9 @@
         const GEO = { ca: [124, -75.7, 45.4], us: [840, -77, 38.9], mx: [484, -99.1, 19.4], br: [76, -47.9, -15.8], ar: [32, -58.4, -34.6], fr: [250, 2.35, 48.86], gb: [826, -0.13, 51.5], it: [380, 12.5, 41.9], es: [724, -3.7, 40.4], de: [276, 13.4, 52.5], pt: [620, -9.14, 38.7], gr: [300, 23.7, 38], lb: [422, 35.5, 33.9], eg: [818, 31.2, 30], ma: [504, -6.8, 34], ng: [566, 7.5, 9.1], za: [710, 28.2, -25.7], in: [356, 77.2, 28.6], cn: [156, 116.4, 39.9], jp: [392, 139.7, 35.7], kr: [410, 127, 37.6], ph: [608, 121, 14.6], au: [36, 149.1, -35.3], tr: [792, 32.9, 39.9] };
         const COUNTRIES = [
             F('ca', 'Canada', 'Canada', 'Le Canada', 'Ottawa', 'Ottawa'),
-            F('us', 'United States', 'Ã‰tats-Unis', 'Les Ã‰tats-Unis', 'Washington, D.C.', 'Washington'),
+            F('us', 'United States', 'États-Unis', 'Les États-Unis', 'Washington, D.C.', 'Washington'),
             F('mx', 'Mexico', 'Mexique', 'Le Mexique', 'Mexico City', 'Mexico'),
-            F('br', 'Brazil', 'BrÃ©sil', 'Le BrÃ©sil', 'BrasÃ­lia', 'BrasÃ­lia'),
+            F('br', 'Brazil', 'Brésil', 'Le Brésil', 'Brasília', 'Brasília'),
             F('ar', 'Argentina', 'Argentine', "L'Argentine", 'Buenos Aires', 'Buenos Aires'),
             F('fr', 'France', 'France', 'La France', 'Paris', 'Paris'),
             F('gb', 'United Kingdom', 'Royaume-Uni', 'Le Royaume-Uni', 'London', 'Londres'),
@@ -200,16 +200,16 @@
             F('es', 'Spain', 'Espagne', "L'Espagne", 'Madrid', 'Madrid'),
             F('de', 'Germany', 'Allemagne', "L'Allemagne", 'Berlin', 'Berlin'),
             F('pt', 'Portugal', 'Portugal', 'Le Portugal', 'Lisbon', 'Lisbonne'),
-            F('gr', 'Greece', 'GrÃ¨ce', 'La GrÃ¨ce', 'Athens', 'AthÃ¨nes'),
+            F('gr', 'Greece', 'Grèce', 'La Grèce', 'Athens', 'Athènes'),
             F('lb', 'Lebanon', 'Liban', 'Le Liban', 'Beirut', 'Beyrouth'),
-            F('eg', 'Egypt', 'Ã‰gypte', "L'Ã‰gypte", 'Cairo', 'Le Caire'),
+            F('eg', 'Egypt', 'Égypte', "L'Égypte", 'Cairo', 'Le Caire'),
             F('ma', 'Morocco', 'Maroc', 'Le Maroc', 'Rabat', 'Rabat'),
             F('ng', 'Nigeria', 'Nigeria', 'Le Nigeria', 'Abuja', 'Abuja'),
             F('za', 'South Africa', 'Afrique du Sud', "L'Afrique du Sud", 'Pretoria', 'Pretoria'),
             F('in', 'India', 'Inde', "L'Inde", 'New Delhi', 'New Delhi'),
-            F('cn', 'China', 'Chine', 'La Chine', 'Beijing', 'PÃ©kin'),
+            F('cn', 'China', 'Chine', 'La Chine', 'Beijing', 'Pékin'),
             F('jp', 'Japan', 'Japon', 'Le Japon', 'Tokyo', 'Tokyo'),
-            F('kr', 'South Korea', 'CorÃ©e du Sud', 'La CorÃ©e du Sud', 'Seoul', 'SÃ©oul'),
+            F('kr', 'South Korea', 'Corée du Sud', 'La Corée du Sud', 'Seoul', 'Séoul'),
             F('ph', 'Philippines', 'Philippines', 'Les Philippines', 'Manila', 'Manille'),
             F('au', 'Australia', 'Australie', "L'Australie", 'Canberra', 'Canberra'),
             F('tr', 'Turkey', 'Turquie', 'La Turquie', 'Ankara', 'Ankara')
@@ -225,7 +225,7 @@
                 `<button type="button" class="card" data-i="${i}" style="animation-delay:${i * 0.025}s" aria-label="${nameOf(c)}">
                     <span class="flag">${svgOf(c.id)}</span>
                     <span class="name">${nameOf(c)}</span>
-                    <span class="cap">${seen.has(c.id) ? 'â­ ' + capOf(c) : ''}</span>
+                    <span class="cap">${seen.has(c.id) ? '⭐ ' + capOf(c) : ''}</span>
                 </button>`).join('');
         }
 
@@ -254,7 +254,7 @@
                 Kit.store.setJson('flags-seen', [...seen]);
             }
             const card = document.querySelector(`.card[data-i="${COUNTRIES.indexOf(c)}"] .cap`);
-            if (card) card.textContent = 'â­ ' + capOf(c);
+            if (card) card.textContent = '⭐ ' + capOf(c);
             document.querySelectorAll(`#map [data-c="${c.id}"]`).forEach(n => n.classList.add('lit'));
             sfx.sparkle();
             Kit.burstFrom(el, ['#FFD54A', '#4FB8FF', '#FF6B8B', '#fff'], 26, 0.9);
@@ -263,7 +263,7 @@
             say(`${c.en}! The capital is ${c.capEn}!`, `${c.frThe}${NBSP}! La capitale est ${c.capFr}${NBSP}!`);
             if (!celebrated && seen.size === COUNTRIES.length) {
                 celebrated = true;
-                Kit.later(() => { Kit.confetti(120); sfx.fanfare(); say('Wow! You found every flag!', `Bravo${NBSP}! Tu as trouvÃ© tous les drapeaux${NBSP}!`); }, 3500);
+                Kit.later(() => { Kit.confetti(120); sfx.fanfare(); say('Wow! You found every flag!', `Bravo${NBSP}! Tu as trouvé tous les drapeaux${NBSP}!`); }, 3500);
             }
         }
 
@@ -329,7 +329,7 @@
                 mapState = 'ready';
             } catch (err) {
                 mapState = 'failed';
-                $('#map-wrap').innerHTML = `<div class="map-msg">${T('The map could not load. Check the internet and try again.', 'La carte nâ€™a pas pu se charger. VÃ©rifie Internet et rÃ©essaie.')}</div>`;
+                $('#map-wrap').innerHTML = `<div class="map-msg">${T('The map could not load. Check the internet and try again.', 'La carte n’a pas pu se charger. Vérifie Internet et réessaie.')}</div>`;
             }
         }
         $('#map-wrap').addEventListener('click', e => {

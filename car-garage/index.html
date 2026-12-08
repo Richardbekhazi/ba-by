@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Wash a car, bus or truck, fix its wheels, paint it and go for a drive. Gentle play with no timers or losing.">
     <title>Little Car Garage</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>ðŸš—</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -92,8 +92,8 @@
 </head>
 <body>
     <main class="kit-screen" id="garage">
-        <div class="rides" id="rides" role="group" aria-label="Vehicles" data-fr-aria-label="VÃ©hicules"></div>
-        <div class="kit-prompt"><span id="prompt"></span><button type="button" class="kit-say" id="say" aria-label="Say it again" data-fr-aria-label="RÃ©pÃ©ter">ðŸ”Š</button></div>
+        <div class="rides" id="rides" role="group" aria-label="Vehicles" data-fr-aria-label="Véhicules"></div>
+        <div class="kit-prompt"><span id="prompt"></span><button type="button" class="kit-say" id="say" aria-label="Say it again" data-fr-aria-label="Répéter">🔊</button></div>
         <div class="stage" id="stage" tabindex="0" role="button" aria-label="Garage" data-fr-aria-label="Garage"><div class="scenery" id="scenery"></div><div class="tool-cursor idle" id="cursor"></div></div>
         <div class="side">
             <div class="tools" id="tools" role="group" aria-label="Garage tools" data-fr-aria-label="Outils du garage"></div>
@@ -108,29 +108,29 @@
         const NBSP = ' ';
         const NS = 'http://www.w3.org/2000/svg';
         const PAINTS = [['#FF5A5F', 'Red', 'Rouge'], ['#FF9A2E', 'Orange', 'Orange'], ['#FFC93B', 'Yellow', 'Jaune'], ['#4CC26A', 'Green', 'Vert'], ['#3D9BF0', 'Blue', 'Bleu'], ['#9B6CF0', 'Purple', 'Violet'], ['#FF8FC4', 'Pink', 'Rose']];
-        const STICKERS = [{ id: 'star', e: 'â­' }, { id: 'heart', e: 'ðŸ’–' }, { id: 'flame', e: 'ðŸ”¥' }, { id: 'bolt', e: 'âš¡' }];
+        const STICKERS = [{ id: 'star', e: '⭐' }, { id: 'heart', e: '💖' }, { id: 'flame', e: '🔥' }, { id: 'bolt', e: '⚡' }];
         const VEHICLES = {
-            car: { e: 'ðŸš—', c: '#FF5A5F', cd: '#D93A40', color: '#FF5A5F', name: ['Car', 'Auto'], hi: ['Beep beep! Here comes the car!', `Bip bip${NBSP}! Voici l'auto${NBSP}!`], wheels: [[118, 206], [290, 206]], stickerAt: [200, 150],
+            car: { e: '🚗', c: '#FF5A5F', cd: '#D93A40', color: '#FF5A5F', name: ['Car', 'Auto'], hi: ['Beep beep! Here comes the car!', `Bip bip${NBSP}! Voici l'auto${NBSP}!`], wheels: [[118, 206], [290, 206]], stickerAt: [200, 150],
                 body: '<path class="paint" d="M40 196 Q40 150 80 146 L120 140 Q150 92 210 90 Q262 90 292 140 L338 148 Q366 154 366 196 Z"/><path d="M134 140 Q160 104 206 102 L206 140 Z M220 102 Q258 104 280 140 L220 140 Z" fill="#CDEBFF" stroke="#3D3551" stroke-width="5" stroke-linejoin="round"/>',
                 light: [360, 166], box: [40, 90, 366, 200] },
-            bus: { e: 'ðŸšŒ', c: '#FFB627', cd: '#D99100', color: '#FFC93B', name: ['Bus', 'Autobus'], hi: ['Here comes the bus, full of friends!', `Voici l'autobus, plein d'amis${NBSP}!`], wheels: [[96, 210], [304, 210]], stickerAt: [200, 168],
+            bus: { e: '🚌', c: '#FFB627', cd: '#D99100', color: '#FFC93B', name: ['Bus', 'Autobus'], hi: ['Here comes the bus, full of friends!', `Voici l'autobus, plein d'amis${NBSP}!`], wheels: [[96, 210], [304, 210]], stickerAt: [200, 168],
                 body: '<rect class="paint" x="26" y="70" width="350" height="130" rx="26"/>' + [0, 1, 2, 3].map(i => `<rect x="${48 + i * 70}" y="88" width="56" height="44" rx="10" fill="#CDEBFF" stroke="#3D3551" stroke-width="5"/>`).join('') + '<rect x="330" y="88" width="34" height="80" rx="8" fill="#CDEBFF" stroke="#3D3551" stroke-width="5"/>'
-                    + '<text x="76" y="122" font-size="28" stroke="none">ðŸ»</text><text x="146" y="122" font-size="28" stroke="none">ðŸ°</text><text x="216" y="122" font-size="28" stroke="none">ðŸ±</text>',
+                    + '<text x="76" y="122" font-size="28" stroke="none">🐻</text><text x="146" y="122" font-size="28" stroke="none">🐰</text><text x="216" y="122" font-size="28" stroke="none">🐱</text>',
                 light: [372, 180], box: [26, 70, 376, 200] },
-            truck: { e: 'ðŸšš', c: '#4FB8FF', cd: '#2E8FD6', color: '#3D9BF0', name: ['Truck', 'Camion'], hi: ['Here comes the big truck!', `Voici le gros camion${NBSP}!`], wheels: [[100, 210], [300, 210]], stickerAt: [140, 140],
+            truck: { e: '🚚', c: '#4FB8FF', cd: '#2E8FD6', color: '#3D9BF0', name: ['Truck', 'Camion'], hi: ['Here comes the big truck!', `Voici le gros camion${NBSP}!`], wheels: [[100, 210], [300, 210]], stickerAt: [140, 140],
                 body: '<rect class="paint" x="22" y="64" width="232" height="136" rx="16"/><path class="paint" d="M260 200 V108 Q260 96 272 96 H322 Q340 96 350 114 L372 152 V200 Z"/><path d="M278 110 H318 Q330 110 336 122 L352 150 H278 Z" fill="#CDEBFF" stroke="#3D3551" stroke-width="5" stroke-linejoin="round"/>',
                 light: [370, 180], box: [22, 64, 372, 200] }
         };
         const TOOLS = [
-            { id: 'sponge', e: 'ðŸ§½', name: ['Sponge', 'Ã‰ponge'] },
-            { id: 'wrench', e: 'ðŸ”§', name: ['Wrench', 'ClÃ©'] },
-            { id: 'paint', e: 'ðŸŽ¨', name: ['Paint', 'Peinture'] },
-            { id: 'drive', e: 'ðŸ›£ï¸', name: ['Drive', 'Promenade'] },
-            { id: 'mud', e: 'ðŸŸ¤', name: ['Mud', 'Boue'] }
+            { id: 'sponge', e: '🧽', name: ['Sponge', 'Éponge'] },
+            { id: 'wrench', e: '🔧', name: ['Wrench', 'Clé'] },
+            { id: 'paint', e: '🎨', name: ['Paint', 'Peinture'] },
+            { id: 'drive', e: '🛣️', name: ['Drive', 'Promenade'] },
+            { id: 'mud', e: '🟤', name: ['Mud', 'Boue'] }
         ];
         const LINES = {
-            sponge: ['Rub off the mud with the sponge!', `Frotte la boue avec l'Ã©ponge${NBSP}!`],
-            wrench: ['Tap the wobbly wheels with the wrench!', `Touche les roues qui bougent avec la clÃ©${NBSP}!`],
+            sponge: ['Rub off the mud with the sponge!', `Frotte la boue avec l'éponge${NBSP}!`],
+            wrench: ['Tap the wobbly wheels with the wrench!', `Touche les roues qui bougent avec la clé${NBSP}!`],
             paint: ['Pick a color and some stickers!', `Choisis une couleur et des autocollants${NBSP}!`],
             drive: ['Vroom! Time for a drive!', `Vroum${NBSP}! On part en promenade${NBSP}!`],
             mud: ['Splat! Make it muddy!', `Splat${NBSP}! Plein de boue${NBSP}!`]
@@ -163,7 +163,7 @@
             if (!g) return;
             for (let i = 0; i < n; i++) {
                 const t = add(g, 'text', { x: x + (Math.random() - 0.5) * 160, y: y + (Math.random() - 0.5) * 80, 'font-size': 26, class: 'shine', 'text-anchor': 'middle' });
-                t.textContent = 'âœ¨';
+                t.textContent = '✨';
                 t.style.animationDelay = `${i * 0.1}s`;
                 setTimeout(() => t.remove(), 1600 + i * 100);
             }
@@ -193,7 +193,7 @@
             [...S().stickers].forEach((id, i) => { const t = add(g, 'text', { x: sx - 50 + i * 44, y: sy, 'font-size': 40, 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = STICKERS.find(s => s.id === id).e; });
         }
 
-        // What would help next: mud â†’ sponge, wobbly wheels â†’ wrench, then paint and drive.
+        // What would help next: mud → sponge, wobbly wheels → wrench, then paint and drive.
         function nextTool() {
             if (S().mud.length) return 'sponge';
             if (S().fixes.some(f => f < 3)) return 'wrench';
@@ -201,7 +201,7 @@
         }
         function renderPrompt() {
             const n = driving ? 'drive' : nextTool();
-            $('#prompt').textContent = T(...(n === 'paint' && readyCheered ? ['All fixed! Paint it, or go for a drive!', `Tout est rÃ©parÃ©${NBSP}! Peins-le, ou pars en promenade${NBSP}!`] : LINES[n]));
+            $('#prompt').textContent = T(...(n === 'paint' && readyCheered ? ['All fixed! Paint it, or go for a drive!', `Tout est réparé${NBSP}! Peins-le, ou pars en promenade${NBSP}!`] : LINES[n]));
             document.querySelectorAll('.tool').forEach(b => b.classList.toggle('hint', b.dataset.t === (n === 'paint' && readyCheered ? 'drive' : n)));
         }
         function renderRides() {
@@ -218,8 +218,8 @@
             const c = $('#controls');
             if (driving) {
                 const lights = $('#stage').classList.contains('lights-on');
-                c.innerHTML = `<button type="button" class="drive-btn" id="honk" aria-label="${T('Honk', 'Klaxon')}">ðŸ“¯</button>
-                    <button type="button" class="drive-btn" id="lights" aria-pressed="${lights}" aria-label="${T('Lights', 'Phares')}">ðŸ’¡</button>`;
+                c.innerHTML = `<button type="button" class="drive-btn" id="honk" aria-label="${T('Honk', 'Klaxon')}">📯</button>
+                    <button type="button" class="drive-btn" id="lights" aria-pressed="${lights}" aria-label="${T('Lights', 'Phares')}">💡</button>`;
             } else if (tool === 'paint') {
                 c.innerHTML = PAINTS.map(([hex, en, fr]) => `<button type="button" class="swatch" data-c="${hex}" style="--c:${hex}" aria-label="${T(en, fr)}" aria-pressed="${hex === S().color}"></button>`).join('')
                     + STICKERS.map(st => `<button type="button" class="sticker" data-s="${st.id}" aria-pressed="${S().stickers.has(st.id)}" aria-label="${st.id}">${st.e}</button>`).join('');
@@ -230,8 +230,8 @@
             driving = on;
             $('#stage').classList.toggle('road', on);
             $('#stage').classList.remove('night', 'lights-on');
-            $('#scenery').innerHTML = on ? `<div class="lane" style="top:6%;--t:24s;--s:46px"><span>â˜ï¸</span><span></span><span>â˜ï¸</span><span></span><span>â˜ï¸</span><span></span><span>â˜ï¸</span><span></span></div>
-                <div class="lane" style="top:30%;--t:9s;--s:54px"><span>ðŸŒ³</span><span>ðŸ¡</span><span>ðŸŒ²</span><span>ðŸŒ»</span><span>ðŸŒ³</span><span>ðŸ¡</span><span>ðŸŒ²</span><span>ðŸŒ»</span></div>
+            $('#scenery').innerHTML = on ? `<div class="lane" style="top:6%;--t:24s;--s:46px"><span>☁️</span><span></span><span>☁️</span><span></span><span>☁️</span><span></span><span>☁️</span><span></span></div>
+                <div class="lane" style="top:30%;--t:9s;--s:54px"><span>🌳</span><span>🏡</span><span>🌲</span><span>🌻</span><span>🌳</span><span>🏡</span><span>🌲</span><span>🌻</span></div>
                 <div class="lane stripes" style="--t:1.2s"></div>` : '';
         }
         function setTool(id, speak) {
@@ -255,7 +255,7 @@
             say(...line);
             if (!S().mud.length && S().fixes.every(f => f >= 3) && !readyCheered) {
                 readyCheered = true;
-                Kit.later(() => { sfx.fanfare(); Kit.confetti(90); Kit.cheer(T('ðŸ”§ Good as new!', `ðŸ”§ Comme neuf${NBSP}!`), 1500); }, 300);
+                Kit.later(() => { sfx.fanfare(); Kit.confetti(90); Kit.cheer(T('🔧 Good as new!', `🔧 Comme neuf${NBSP}!`), 1500); }, 300);
             }
             const was = tool;
             setTimeout(() => { if (!driving && tool === was) setTool(nextTool(), false); else renderPrompt(); }, 900);
@@ -302,7 +302,7 @@
             const [x, y] = VEHICLES[kind].wheels[i];
             sparkle(x, y, 1);
             if (fixes[i] >= 3) { w.classList.remove('loose'); sfx.boing(Kit.note(4 + i)); }
-            if (fixes.every(f => f >= 3)) partDone(['All the wheels are fixed!', `Toutes les roues sont rÃ©parÃ©es${NBSP}!`]);
+            if (fixes.every(f => f >= 3)) partDone(['All the wheels are fixed!', `Toutes les roues sont réparées${NBSP}!`]);
         }
         function hop() { const v = svgEl(); v.classList.remove('hop'); void v.getBoundingClientRect(); v.classList.add('hop'); setTimeout(() => v.classList.remove('hop'), 650); sfx.boing(330); }
         $('#stage').addEventListener('pointerdown', e => {

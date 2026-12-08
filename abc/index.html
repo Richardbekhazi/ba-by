@@ -48,8 +48,9 @@
         .pic-card.met { box-shadow: 0 7px 0 var(--green-d), 0 0 0 4px var(--green); }
         .pic-card.met::after { content: '⭐'; position: absolute; top: -12px; right: -8px; font-size: 1.6rem; }
         .strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 900px; }
-        .strip button { width: 34px; height: 34px; border: 0; border-radius: 10px; padding: 0; background: var(--c); color: #fff; font: 400 1rem/1 'Fredoka One', system-ui, sans-serif; box-shadow: 0 3px 0 var(--cd); opacity: 0.45; }
-        .strip button.seen { opacity: 0.85; }
+        .strip button { width: 34px; height: 34px; border: 0; border-radius: 10px; padding: 0; background: #fff; color: var(--cd); font: 400 1.05rem/1 'Fredoka One', system-ui, sans-serif; box-shadow: 0 3px 0 var(--cd), inset 0 0 0 2px var(--c); }
+        .strip button.seen { background: var(--c); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
+        .strip button.now { background: var(--c); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
         .strip button.now { opacity: 1; transform: scale(1.25); box-shadow: 0 3px 0 var(--cd), 0 0 0 3px #fff; }
 
         /* ---- Find the picture ---- */
@@ -144,7 +145,7 @@
             .cards { gap: 10px; --card: calc((100vw - 48px) / var(--n, 2)); }
             .cards.many { --card: calc((100vw - 52px) / 3); }
             .nav-btn { width: 56px; height: 56px; }
-            .strip button { width: 26px; height: 26px; font-size: 0.8rem; border-radius: 8px; }
+            .strip button { width: 30px; height: 30px; font-size: 0.95rem; border-radius: 8px; }
         }
     </style>
 </head>

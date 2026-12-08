@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Paint with your fingers: crayons, rainbow, sparkles, bubbles and stamps on white, night, brown paper or a coloring page. Music plays as you paint.">
     <title>Finger Painting</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>ðŸ–Œï¸</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖌️</text></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -58,9 +58,9 @@
         <div class="bar">
             <div class="papers" id="papers" role="group" aria-label="Paper" data-fr-aria-label="Papier"></div>
             <div class="stamps" id="stamps" hidden></div>
-            <button type="button" class="tool" id="undo" aria-label="Undo" data-fr-aria-label="Annuler">â†©ï¸</button>
-            <button type="button" class="tool" id="clear" aria-label="New page" data-fr-aria-label="Nouvelle page">ðŸ§½</button>
-            <button type="button" class="tool" id="next-page" aria-label="Another coloring page" data-fr-aria-label="Autre coloriage" hidden>ðŸ”„</button>
+            <button type="button" class="tool" id="undo" aria-label="Undo" data-fr-aria-label="Annuler">↩️</button>
+            <button type="button" class="tool" id="clear" aria-label="New page" data-fr-aria-label="Nouvelle page">🧽</button>
+            <button type="button" class="tool" id="next-page" aria-label="Another coloring page" data-fr-aria-label="Autre coloriage" hidden>🔄</button>
         </div>
     </main>
 
@@ -68,24 +68,24 @@
     (function () {
         'use strict';
         const { T, $, sfx, say } = Kit;
-        const NBSP = 'Â ';
+        const NBSP = ' ';
         const W = 900, H = 600;
         const COLORS = ['#FF5A5F', '#FF9A2E', '#FFD93B', '#4CC26A', '#3D9BF0', '#9B6CF0', '#FF8FC4', '#A0703F', '#33303D', '#FFFFFF'];
         const COLOR_NAMES = [['Red', 'Rouge'], ['Orange', 'Orange'], ['Yellow', 'Jaune'], ['Green', 'Vert'], ['Blue', 'Bleu'], ['Purple', 'Violet'], ['Pink', 'Rose'], ['Brown', 'Brun'], ['Black', 'Noir'], ['White', 'Blanc']];
         const TOOLS = [
-            { id: 'crayon', e: 'ðŸ–ï¸', name: ['Crayon', 'Crayon'] }, { id: 'rainbow', e: 'ðŸŒˆ', name: ['Rainbow', 'Arc-en-ciel'] },
-            { id: 'sparkle', e: 'âœ¨', name: ['Sparkles', 'Ã‰tincelles'] }, { id: 'bubbles', e: 'ðŸ«§', name: ['Bubbles', 'Bulles'] },
-            { id: 'stamp', e: 'ðŸŒŸ', name: ['Stamps', 'Tampons'] }, { id: 'eraser', e: 'ðŸ§¼', name: ['Eraser', 'Gomme'] }
+            { id: 'crayon', e: '🖍️', name: ['Crayon', 'Crayon'] }, { id: 'rainbow', e: '🌈', name: ['Rainbow', 'Arc-en-ciel'] },
+            { id: 'sparkle', e: '✨', name: ['Sparkles', 'Étincelles'] }, { id: 'bubbles', e: '🫧', name: ['Bubbles', 'Bulles'] },
+            { id: 'stamp', e: '🌟', name: ['Stamps', 'Tampons'] }, { id: 'eraser', e: '🧼', name: ['Eraser', 'Gomme'] }
         ];
-        const STAMPS = ['ðŸŒŸ', 'â¤ï¸', 'ðŸŒ¸', 'ðŸž', 'ðŸ¦‹', 'ðŸ ', 'ðŸŒˆ', 'ðŸ“'];
+        const STAMPS = ['🌟', '❤️', '🌸', '🐞', '🦋', '🐠', '🌈', '🍓'];
         const SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0];
 
         const studio = $('#paint-screen');
         const PAPERS = [
             { id: 'white', e: '', bg: '#FFFFFF', name: ['White paper', 'Papier blanc'] },
-            { id: 'night', e: 'ðŸŒ™', bg: '#1C1F4A', name: ['Night paper', 'Papier de nuit'] },
+            { id: 'night', e: '🌙', bg: '#1C1F4A', name: ['Night paper', 'Papier de nuit'] },
             { id: 'kraft', e: '', bg: '#D9B98A', name: ['Brown paper', 'Papier kraft'] },
-            { id: 'coloring', e: 'ðŸ¦‹', bg: '#FFFFFF', name: ['Coloring page', 'Coloriage'] }
+            { id: 'coloring', e: '🦋', bg: '#FFFFFF', name: ['Coloring page', 'Coloriage'] }
         ];
         const paint = $('#paint'), pctx = paint.getContext('2d'), lines = $('#lines'), lctx = lines.getContext('2d');
         paint.width = lines.width = W;
