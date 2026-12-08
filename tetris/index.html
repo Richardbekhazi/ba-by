@@ -53,7 +53,7 @@
         @media (max-width: 720px), (max-aspect-ratio: 4/5) {
             .game-layout { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; grid-template-areas: "board board" "left right"; gap: 10px; }
             .side { flex-direction: row; justify-content: center; }
-            .pad { width: 72px; height: 72px; font-size: 32px; }
+            .pad { width: clamp(72px, 13vw, 120px); height: clamp(72px, 13vw, 120px); font-size: clamp(32px, 5.5vw, 52px); }
             .next-box { display: none; }
         }
     </style>
@@ -266,6 +266,9 @@
             const area = $('#board-area').getBoundingClientRect();
             cell = Math.max(16, Math.floor(Math.min((area.width - 24) / COLS, (area.height - 24) / ROWS, 60)));
             dpr = Math.min(window.devicePixelRatio || 1, 2);
+            // Wide screens: pull the buttons in close to the board instead of leaving them at the far edges.
+            const wide = !matchMedia('(max-width: 720px), (max-aspect-ratio: 4/5)').matches;
+            $('.game-layout').style.maxWidth = wide ? (cell * COLS + 60 + 2 * 130) + 'px' : '';
             board.style.width = cell * COLS + 'px';
             board.style.height = cell * ROWS + 'px';
             board.width = cell * COLS * dpr;
