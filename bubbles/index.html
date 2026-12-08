@@ -466,7 +466,8 @@
             .big-btn { padding: 10px 30px; font-size: 1.5rem; }
         }
 
-        .lang-slot { min-height: 48px; }
+        .lang-top { margin-left: auto; pointer-events: auto; }
+        body[data-state="play"] .lang-top { display: none; }
 
         @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
         @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
@@ -507,6 +508,7 @@
                 <div class="bar-label"><b>⭐ <span data-fr="Niv.">Lv</span> <span id="lvl-num">1</span></b><span id="xp-text">0/5</span></div>
             </div>
         </div>
+        <div class="lang-top" data-lang-toggle></div>
     </div>
 
     <div class="chips" id="chips"></div>
@@ -523,7 +525,6 @@
     <!-- 🌟 Start -->
     <div id="start-overlay" class="overlay active">
         <div class="overlay-inner">
-            <div class="lang-slot" data-lang-toggle></div>
             <h1 class="title" aria-label="Bubble Hero" data-fr-aria-label="Héros des bulles"><span data-fr="Héros des">Bubble</span> <span style="animation-delay:-1.3s" data-fr="bulles">Hero</span></h1>
             <p class="subtitle" data-fr="Les Grognons ont besoin de bisous en bulles !">The Grumpies need some bubble hugs!</p>
             <div class="how">
