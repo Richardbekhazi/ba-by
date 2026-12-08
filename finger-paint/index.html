@@ -44,6 +44,8 @@
             .swatch { width: 40px; height: 40px; border-width: 3px; }
             .tool { width: 48px; height: 48px; font-size: 24px; border-radius: 16px; }
             .paper { width: min(100%, calc((100dvh - 330px) * 1.5)); }
+            .tall-paper .paper-wrap { position: relative; }
+            .tall-paper .paper { position: absolute; inset: 0; margin: auto; aspect-ratio: 2 / 3; height: 100%; width: auto; max-width: 100%; max-height: 100%; }
             .papers button { width: 46px; height: 46px; font-size: 22px; border-radius: 14px; }
         }
     </style>
@@ -69,7 +71,10 @@
         'use strict';
         const { T, $, sfx, say } = Kit;
         const NBSP = ' ';
-        const W = 900, H = 600;
+        // Upright phones and tablets get a tall paper so it fills the screen.
+        const TALL = matchMedia('(max-width: 760px), (max-aspect-ratio: 1/1)').matches;
+        const W = TALL ? 600 : 900, H = TALL ? 900 : 600;
+        if (TALL) document.documentElement.classList.add('tall-paper');
         const COLORS = ['#FF5A5F', '#FF9A2E', '#FFD93B', '#4CC26A', '#3D9BF0', '#9B6CF0', '#FF8FC4', '#A0703F', '#33303D', '#FFFFFF'];
         const COLOR_NAMES = [['Red', 'Rouge'], ['Orange', 'Orange'], ['Yellow', 'Jaune'], ['Green', 'Vert'], ['Blue', 'Bleu'], ['Purple', 'Violet'], ['Pink', 'Rose'], ['Brown', 'Brun'], ['Black', 'Noir'], ['White', 'Blanc']];
         const TOOLS = [
@@ -130,7 +135,10 @@
             lctx.lineWidth = 9;
             lctx.lineCap = lctx.lineJoin = 'round';
             lctx.strokeStyle = '#3D3551';
+            lctx.save();
+            if (TALL) { lctx.translate(W / 2, H / 2); lctx.scale(0.76, 0.76); lctx.translate(-450, -300); lctx.lineWidth = 12; }
             PAGES[page % PAGES.length](lctx);
+            lctx.restore();
         }
 
         // ---------- Painting ----------
