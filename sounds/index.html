@@ -70,17 +70,40 @@
         .song[aria-pressed="true"] { background: var(--purple); color: #fff; box-shadow: 0 4px 0 var(--purple-d); }
 
         /* Animal choir */
-        .choir { width: 100%; max-width: 900px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: end; padding: 24px 12px 0; border-radius: 34px; background: linear-gradient(180deg, transparent 55%, #FFD7A8 55%, #F4B97A 100%); }
+        .choir {
+            flex: 1; width: 100%; max-width: 1000px; max-height: 640px; min-height: 280px;
+            display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; align-items: end; align-content: end;
+            padding: 100px 16px 0; border-radius: 34px; overflow: hidden;
+            background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(255,255,255,0.95), transparent 70%), linear-gradient(180deg, #D4F1DA 0%, #BDE7C6 100%);
+            box-shadow: inset 0 -26px 0 #C98A4E, 0 8px 0 rgba(61,53,81,0.1);
+            position: relative;
+        }
+        /* A little theatre curtain across the top of the stage */
+        .choir::before {
+            content: ''; position: absolute; left: 0; right: 0; top: 0; height: 46px; pointer-events: none;
+            background: radial-gradient(circle at 50% 100%, transparent 0 20px, #E8465C 21px) 0 0 / 44px 46px repeat-x;
+            filter: drop-shadow(0 4px 0 rgba(150,30,50,0.25));
+        }
+        .choir::after { content: '🎵   🎶   🎵'; position: absolute; top: 58px; left: 0; right: 0; text-align: center; font-size: clamp(1.4rem, 4vw, 2.4rem); letter-spacing: 0.4em; opacity: 0.55; pointer-events: none; animation: notes 3s ease-in-out infinite; }
+        @keyframes notes { 50% { transform: translateY(-8px); } }
         .singer { border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; }
-        .singer .pic { font-size: clamp(3.4rem, 12vw, 5.6rem); line-height: 1; display: inline-block; transform-origin: bottom center; transition: transform 0.1s; }
+        .singer .pic { font-size: clamp(3.6rem, min(15vw, 24vh), 11rem); line-height: 1; display: inline-block; transform-origin: bottom center; transition: transform 0.1s; }
         .singer.sing .pic { animation: sing 0.5s ease-in-out; }
         @keyframes sing { 30% { transform: scale(1.18, 1.25) translateY(-10px); } 60% { transform: scale(0.95, 1.05); } }
-        .singer .name { font-family: 'Fredoka One', system-ui, sans-serif; font-size: clamp(0.9rem, 3vw, 1.2rem); }
+        .singer .name { font-family: 'Fredoka One', system-ui, sans-serif; font-size: clamp(1rem, 2.4vw, 1.5rem); }
         .stand { width: 100%; height: 26px; border-radius: 10px 10px 0 0; background: #A0703F; box-shadow: inset 0 6px 0 rgba(255,255,255,0.2); }
         .singer:nth-child(2) .stand { height: 40px; }
         .singer:nth-child(3) .stand { height: 54px; }
         .singer:nth-child(4) .stand { height: 40px; }
-        @media (max-width: 560px) { .inst-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; } .choir { gap: 4px; } }
+        @media (max-width: 560px) {
+            .inst-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+            /* Phones: two rows, 3 + 2, so every animal is big */
+            .choir { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px 6px; padding-top: 90px; box-shadow: none; }
+            .singer { grid-column: span 2; }
+            .singer:nth-child(4) { grid-column: 2 / span 2; }
+            .singer .pic { font-size: clamp(3.6rem, min(24vw, 13vh), 7rem); }
+            .choir::after { top: 52px; }
+        }
     </style>
 </head>
 <body>
