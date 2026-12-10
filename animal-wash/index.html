@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261207">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261210">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261207"></script>
+    <script src="/assets/js/kit.js?v=20261210"></script>
     <style>
         :root { --tint: #DDF3FF; }
         #bath { gap: 12px; }
@@ -138,8 +138,11 @@
         function sceneSVG(kind) {
             return `<svg viewBox="0 0 400 320" id="scene" aria-hidden="true">
                 <rect x="20" y="20" width="60" height="44" rx="10" fill="#fff" opacity="0.8"/><rect x="320" y="30" width="56" height="40" rx="10" fill="#fff" opacity="0.8"/>
-                ${petSVG(kind)}
-                <g id="mud"></g><g id="bubbles"></g><g id="drops"></g><g id="worn"></g><g id="sparkles"></g>
+                <defs><filter id="ripple" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+                    <feTurbulence id="ripple-noise" type="fractalNoise" baseFrequency="0.01 0.045" numOctaves="1" seed="4" result="n"/>
+                    <feDisplacementMap id="ripple-map" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+                <g id="wet">${petSVG(kind)}
+                <g id="mud"></g><g id="bubbles"></g><g id="drops"></g><g id="worn"></g></g><g id="sparkles"></g>
                 <path d="M30 240 H370 Q366 308 300 312 H100 Q34 308 30 240 Z" fill="#fff"/>
                 <path d="M30 240 H370" stroke="#BFE3F5" stroke-width="10" stroke-linecap="round"/>
                 <rect x="70" y="306" width="18" height="12" rx="4" fill="#C9D6E2"/><rect x="312" y="306" width="18" height="12" rx="4" fill="#C9D6E2"/>
@@ -277,6 +280,27 @@
         }
         const onPet = p => Math.hypot(p.x - 200, p.y - 120) < 90 || (Math.abs(p.x - 200) < 110 && p.y > 150 && p.y < 300);
         let lastRubSound = 0, lastSplat = 0;
+        // Under the shower the friend shimmers as if seen through running water (an SVG ripple filter
+        // that every browser draws the same way); it calms down a moment after the water stops.
+        let wetUntil = 0, rippleOn = false, ripple = 0;
+        function startRipple() {
+            if (rippleOn || performance.now() > wetUntil || Kit.reduceMotion()) return;
+            rippleOn = true;
+            const t0 = performance.now();
+            const step = now => {
+                const wet = now < wetUntil;
+                ripple += ((wet ? 1 : 0) - ripple) * 0.12;
+                const map = $('#ripple-map'), noise = $('#ripple-noise'), g = $('#wet');
+                if (!map || !g) { rippleOn = false; ripple = 0; return; }
+                const t = (now - t0) / 1000;
+                noise.setAttribute('baseFrequency', `${(0.01 + Math.sin(t * 1.7) * 0.002).toFixed(4)} ${(0.045 + Math.sin(t * 2.3) * 0.012).toFixed(4)}`);
+                map.setAttribute('scale', (ripple * 9).toFixed(2));
+                if (ripple > 0.02) g.setAttribute('filter', 'url(#ripple)');
+                if (!wet && ripple < 0.02) { g.removeAttribute('filter'); rippleOn = false; ripple = 0; return; }
+                requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        }
         function rubAt(p) {
             if (tool === 'dress') return;
             const now = performance.now();
@@ -292,6 +316,8 @@
                 renderPrompt();
                 return;
             }
+            if (tool === 'shower') wetUntil = now + 500;
+            startRipple();
             const removes = { sponge: ['mud'], shower: ['bubble', 'mud'], towel: ['drop'] }[tool];
             const gone = { mud: 0, bubble: 0, drop: 0 };
             S().items = S().items.filter(it => {
@@ -308,6 +334,10 @@
                 else if (tool === 'shower') {
                     Kit.noise({ dur: 0.18, freq: 3200, q: 0.4, vol: 0.06 });
                     add($('#sparkles'), 'circle', { cx: p.x, cy: p.y + 10, r: 4, fill: '#7FD0F7' }).animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(60px)', opacity: 0 }], { duration: 600 }).onfinish = function () { this.effect.target.remove(); };
+                    // Water rings spread from where the shower hits.
+                    const ring = add($('#sparkles'), 'ellipse', { cx: p.x, cy: p.y, rx: 10, ry: 5, fill: 'none', stroke: '#fff', 'stroke-width': 3, opacity: 0.9 });
+                    ring.style.transformBox = 'fill-box'; ring.style.transformOrigin = 'center';
+                    ring.animate([{ transform: 'scale(0.4)', opacity: 0.95 }, { transform: 'scale(4)', opacity: 0 }], { duration: 750, easing: 'ease-out' }).onfinish = () => ring.remove();
                 } else Kit.noise({ dur: 0.1, freq: 800, vol: 0.04 });
             }
             // Scrubbing mud makes foam; rinsing foam leaves water drops to dry.

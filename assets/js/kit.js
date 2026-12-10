@@ -393,6 +393,108 @@
         anim.onfinish = () => { el.remove(); if (opts.done) opts.done(); };
     }
 
+    // ---------- Waving cloth (flags, finished puzzle pictures) ----------
+    // A picture waves like cloth on a <canvas>, drawn in thin strips moved by a wave, with light and
+    // shadow on the folds. With HTML-in-Canvas (Chrome/Edge 157+) the canvas's drawable child element
+    // is drawn live; every other browser draws the same picture from an SVG image, so all look alike.
+    const htmlInCanvas = (() => {
+        try {
+            const cv = document.createElement('canvas');
+            cv.setAttribute('content', 'drawable');
+            return cv.content === 'drawable' && 'drawElementImage' in CanvasRenderingContext2D.prototype && 'requestPaint' in cv;
+        } catch (e) { return false; }
+    })();
+    function wave(cv, options) {
+        const o = Object.assign({ element: null, svg: '', aspect: 1.5, pole: false, amp: 0.07, radius: 10 }, options);
+        const ctx = cv.getContext('2d');
+        const useEl = !!(o.element && htmlInCanvas);
+        const calm = reduceMotion();
+        let W = 0, H = 0, dpr = 1, x0 = 0, y0 = 0, fw = 0, fh = 0, A = 0, pw = 0, off = null, img = null, stopped = false;
+        if (!useEl) {
+            img = new Image();
+            img.onload = () => { fit(); kick(); };
+            img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(o.svg);
+        }
+        function fit() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2.5); W = cv.clientWidth; H = cv.clientHeight;
+            if (!W || !H) return;
+            cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+            pw = o.pole ? Math.max(5, W * 0.03) : 0;
+            const left = o.pole ? pw * 1.9 : 4;
+            fw = W - left - 6; fh = fw / o.aspect;
+            const maxH = H * (o.pole ? 0.8 : 1) - (o.pole ? 0 : fh * o.amp * 2 + 6);
+            if (fh > maxH) { fh = maxH; fw = fh * o.aspect; }
+            A = fh * o.amp;
+            x0 = o.pole ? left : (W - fw) / 2;
+            y0 = (H - fh) / 2 + (o.pole ? 4 : 0);
+            if (useEl) { o.element.style.width = fw + 'px'; o.element.style.height = fh + 'px'; return; }
+            if (!img.complete || !img.naturalWidth) return;
+            off = document.createElement('canvas');
+            off.width = Math.round(fw * dpr); off.height = Math.round(fh * dpr);
+            const c = off.getContext('2d');
+            c.scale(dpr, dpr);
+            c.beginPath(); c.roundRect(0, 0, fw, fh, o.radius); c.clip();
+            c.drawImage(img, 0, 0, fw, fh);
+            c.strokeStyle = 'rgba(61,53,81,0.16)'; c.lineWidth = 4;
+            c.beginPath(); c.roundRect(0, 0, fw, fh, o.radius); c.stroke();
+        }
+        const t0 = performance.now();
+        function frame() {
+            if (stopped || !cv.isConnected) { stopped = true; return; }
+            if (!W || (!useEl && !off)) return;
+            const t = calm ? 0.6 : (performance.now() - t0) / 1000;
+            // With a pole the cloth is still at the pole and moves most at the free edge.
+            const shift = x => { const f = x / fw; return A * (o.pole ? f : 0.55 + 0.45 * f) * Math.sin(f * Math.PI * 2.2 - t * 4.2); };
+            ctx.reset();
+            ctx.scale(dpr, dpr);
+            const N = 90, sw = fw / N;
+            try {
+                for (let i = 0; i < N; i++) {
+                    const x = i * sw, dy = shift(x + sw / 2);
+                    if (useEl) {
+                        ctx.save();
+                        ctx.beginPath(); ctx.rect(x0 + x - 0.4, 0, sw + 0.8, H); ctx.clip();
+                        ctx.drawElementImage(o.element, x0, y0 + dy, fw, fh, { preserveElementGeometry: true });
+                        ctx.restore();
+                    } else {
+                        ctx.drawImage(off, x * dpr, 0, sw * dpr + 1, off.height, x0 + x, y0 + dy, sw + 0.5, fh);
+                    }
+                }
+                // Light on folds facing up, shadow on folds facing down (only on the cloth itself).
+                ctx.globalCompositeOperation = 'source-atop';
+                const g = ctx.createLinearGradient(x0, 0, x0 + fw, 0);
+                for (let k = 0; k <= 32; k++) {
+                    const x = k / 32 * fw, slope = (shift(x + 1) - shift(x - 1)) / 2;
+                    const a = Math.max(-0.26, Math.min(0.26, slope * 2.2));
+                    g.addColorStop(k / 32, a > 0 ? `rgba(0,0,0,${a.toFixed(3)})` : `rgba(255,255,255,${(-a * 0.8).toFixed(3)})`);
+                }
+                ctx.fillStyle = g;
+                ctx.fillRect(x0 - 1, 0, fw + 2, H);
+                ctx.globalCompositeOperation = 'source-over';
+            } catch (e) { /* the element's snapshot is not ready yet: the next paint draws it */ }
+            if (o.pole) {
+                const px = pw * 0.45;
+                ctx.fillStyle = '#9B7653';
+                ctx.beginPath(); ctx.roundRect(px, pw * 0.9, pw, H - pw * 0.9 - 2, pw / 2); ctx.fill();
+                ctx.fillStyle = '#FFC93C';
+                ctx.beginPath(); ctx.arc(px + pw / 2, pw, pw * 0.85, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+        let rafOn = false;
+        function kick() {
+            if (useEl) { cv.requestPaint(); return; }
+            if (rafOn) return;
+            rafOn = true;
+            const loop = () => { frame(); if (!calm && !stopped) requestAnimationFrame(loop); else rafOn = false; };
+            requestAnimationFrame(loop);
+        }
+        if (useEl) cv.addEventListener('paint', () => { frame(); if (!calm && !stopped) cv.requestPaint(); });
+        new ResizeObserver(() => { fit(); if (calm || useEl) kick(); }).observe(cv);
+        fit();
+        kick();
+        return { stop() { stopped = true; }, live: useEl };
+    }
+
     // Prevent long-press browser menus while little fingers hold buttons or canvas.
     document.addEventListener('contextmenu', e => {
         if (!e.target.closest('input, textarea')) e.preventDefault();
@@ -408,7 +510,7 @@
         later, newSession,
         topbar, setBack, modes, show, onLeave,
         shuffle, randInt, pick, bounce, centerOf, tint, stars, cheer, hideCheer, picker,
-        burst, burstFrom, confetti, flyTo,
+        burst, burstFrom, confetti, flyTo, wave, htmlInCanvas,
         onLang: fn => lang.onChange(fn)
     };
 }());

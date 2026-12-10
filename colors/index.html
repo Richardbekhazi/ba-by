@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261207">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261210">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261207"></script>
+    <script src="/assets/js/kit.js?v=20261210"></script>
     <style>
         :root { --tint: #FFF1D6; }
         .jelly { position: relative; border: 0; padding: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: kit-rise 0.4s backwards; }
@@ -21,6 +21,29 @@
         .jelly.happy .face-normal { display: none; }
         .jelly .eye { animation: blink 4.5s infinite; transform-origin: center; transform-box: fill-box; }
         @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+        /* Jelly physics: a tap squashes it flat, it springs up and jiggles to rest; a wrong tap shakes it "no". */
+        .jelly.squish, .jelly.wobble { animation: none; }
+        .jelly svg { transform-origin: 50% 92%; }
+        .jelly.squish svg { animation: jelly-boing 0.95s linear; }
+        .jelly.wobble svg { animation: jelly-no 0.7s ease-out; }
+        @keyframes jelly-boing {
+            0% { transform: scale(1, 1); }
+            10% { transform: scale(1.28, 0.7); }
+            24% { transform: translateY(-10%) scale(0.84, 1.2); }
+            38% { transform: translateY(0) scale(1.14, 0.86); }
+            52% { transform: scale(0.93, 1.08); }
+            66% { transform: scale(1.05, 0.96); }
+            80% { transform: scale(0.98, 1.02); }
+            100% { transform: scale(1, 1); }
+        }
+        @keyframes jelly-no {
+            15% { transform: skewX(-14deg) scale(1.04, 0.96); }
+            32% { transform: skewX(12deg); }
+            50% { transform: skewX(-8deg); }
+            68% { transform: skewX(5deg); }
+            84% { transform: skewX(-2deg); }
+        }
+        @media (prefers-reduced-motion: reduce) { .jelly.squish svg, .jelly.wobble svg { animation: none; } }
         .jelly-name { font-family: 'Fredoka One', system-ui, sans-serif; font-size: clamp(1.05rem, 3.5vw, 1.4rem); color: var(--cd); }
         .jelly-hint { position: absolute; top: -6px; right: 6%; font-size: 1.8rem; }
         .jelly-grid { width: 100%; max-width: 960px; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 16px 12px; }

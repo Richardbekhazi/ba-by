@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261207">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261210">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261207"></script>
+    <script src="/assets/js/kit.js?v=20261210"></script>
     <style>
         :root { --tint: #FFE3EC; }
 
@@ -147,6 +147,8 @@
             .nav-btn { width: 56px; height: 56px; }
             .strip button { width: 30px; height: 30px; font-size: 0.95rem; border-radius: 8px; }
         }
+        /* Page turn (Meet the letters): the old page is a copy laid over the new one while it flips. */
+        .turning-page { position: fixed !important; margin: 0 !important; z-index: 60; pointer-events: none; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
     </style>
 </head>
 <body>
@@ -289,7 +291,28 @@
             $('#alphabet').innerHTML = ALPHABET.map(L => `<button type="button" data-l="${L}" class="${seen.has(L) ? 'seen' : ''}${L === meetL ? ' now' : ''}" aria-label="${L}">${L}</button>`).join('');
             $('#alphabet').querySelectorAll('button').forEach(b => paintBlock(b, b.dataset.l));
         }
-        function showLetter(L, speak) {
+        // Changing letters turns the page like a book: a copy of the old page flips over its spine
+        // (forward: from the right edge to the left) and uncovers the new letter underneath.
+        function turnPage(el, dir) {
+            if (Kit.reduceMotion() || meet.hidden || !el.getBoundingClientRect().width) return;
+            const r = el.getBoundingClientRect();
+            const page = el.cloneNode(true);
+            page.removeAttribute('id');
+            page.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+            page.classList.add('turning-page');
+            Object.assign(page.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', transformOrigin: dir > 0 ? 'left center' : 'right center' });
+            page.querySelectorAll('*').forEach(n => { n.style.animation = 'none'; });
+            document.body.appendChild(page);
+            const end = dir > 0 ? -180 : 180;
+            page.animate([
+                { transform: 'perspective(1600px) rotateY(0deg)', filter: 'brightness(1)' },
+                { transform: `perspective(1600px) rotateY(${end * 0.5}deg)`, filter: 'brightness(0.82)', offset: 0.5 },
+                { transform: `perspective(1600px) rotateY(${end}deg)`, filter: 'brightness(0.7)' }
+            ], { duration: 650, easing: 'cubic-bezier(0.45, 0.05, 0.35, 1)' }).onfinish = () => page.remove();
+            Kit.noise({ dur: 0.22, freq: 1800, q: 0.5, vol: 0.05 });
+        }
+        function showLetter(L, speak, dir) {
+            if (dir) { turnPage($('#meet-block'), dir); turnPage($('#meet-cards'), dir); }
             meetL = L;
             met = new Set();
             const e = entry(L);
@@ -320,7 +343,7 @@
         function step(dir) {
             const i = (ALPHABET.indexOf(meetL) + dir + 26) % 26;
             Kit.sfx.pop();
-            showLetter(ALPHABET[i], true);
+            showLetter(ALPHABET[i], true, dir);
         }
         $('#meet-cards').addEventListener('click', event => {
             const card = event.target.closest('.pic-card');
@@ -347,7 +370,7 @@
             const b = event.target.closest('button');
             if (!b) return;
             Kit.sfx.pop();
-            showLetter(b.dataset.l, true);
+            showLetter(b.dataset.l, true, Math.sign(ALPHABET.indexOf(b.dataset.l) - ALPHABET.indexOf(meetL)));
         });
         // On a computer, pressing a letter key shows that letter; the arrow keys go back and forward.
         window.addEventListener('keydown', event => {
@@ -355,7 +378,7 @@
             if (event.key === 'ArrowRight') { step(1); return; }
             if (event.key === 'ArrowLeft') { step(-1); return; }
             const L = event.key.toUpperCase();
-            if (/^[A-Z]$/.test(L)) showLetter(L, true);
+            if (/^[A-Z]$/.test(L)) showLetter(L, true, Math.sign(ALPHABET.indexOf(L) - ALPHABET.indexOf(meetL)));
         });
         function openMeet() {
             Kit.show(meet, { back: false });
