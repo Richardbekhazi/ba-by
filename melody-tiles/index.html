@@ -48,6 +48,8 @@
                 radial-gradient(60% 40% at 80% 15%, rgba(110,180,255,0.25), transparent),
                 linear-gradient(180deg, #1F1846 0%, #2C2266 60%, #3A2C7A 100%);
             display: flex; justify-content: center;
+            /* Tiles start below the score, so no tile is ever hidden behind it or the top buttons. */
+            padding-top: var(--tiles-top, 0px);
         }
         .lights { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, rgba(255,255,255,0.7) 0 1.5px, transparent 2px); background-size: 46px 46px; opacity: 0.25; }
         .board { position: relative; height: 100%; width: min(100%, 560px); touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -58,12 +60,17 @@
             position: fixed; left: 50%; top: calc(var(--safe-top) + 4px); translate: -50% 0; z-index: 6;
             pointer-events: none; text-align: center; color: #fff;
             font-family: 'Fredoka One', system-ui, sans-serif;
+            display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 12px; width: min(92vw, 520px);
         }
+        .hud .song-name { flex-basis: 100%; }
+        .hud .stars:empty { display: none; }
         @media (max-width: 600px) { .hud { top: calc(var(--safe-top) + 58px); } }
-        .hud .score { font-size: clamp(2.2rem, 8vw, 3.2rem); line-height: 1; text-shadow: 0 4px 0 #E04870, 0 8px 20px rgba(0,0,0,0.4); }
+        .hud .score { font-size: clamp(2rem, 7vw, 2.8rem); line-height: 1; text-shadow: 0 4px 0 #E04870, 0 8px 20px rgba(0,0,0,0.4); }
         .hud .score.bump { animation: bump 0.2s; }
         @keyframes bump { 50% { transform: scale(1.15); } }
-        .hud .stars { font-size: 1.4rem; letter-spacing: 2px; }
+        .hud .stars { font-size: clamp(1.05rem, 4.2vw, 1.4rem); letter-spacing: 1px; }
+        .hud .stars.safe .heart:not(.off) { animation: safe-blink 0.4s steps(2) infinite; }
+        @keyframes safe-blink { 50% { opacity: 0.25; } }
         .hud .stars .off { opacity: 0.25; filter: grayscale(1); }
         .hud .song-name { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 0.95rem; opacity: 0.95; text-shadow: 0 2px 4px rgba(0,0,0,0.7), 0 0 10px rgba(0,0,0,0.5); }
         .results {
@@ -186,6 +193,8 @@
         // ---------- Board ----------
         let W = 0, H = 0, DPR = 1, laneW = 0, rowH = 0;
         function resize() {
+            const hudBottom = $('.hud').getBoundingClientRect().bottom;
+            play.querySelector('.stage').style.setProperty('--tiles-top', Math.ceil(hudBottom + 6) + 'px');
             DPR = Math.min(2, window.devicePixelRatio || 1);
             const r = board.getBoundingClientRect();
             W = r.width; H = r.height;
@@ -201,6 +210,9 @@
         let score = 0, laps = 0, raf = 0, last = 0, lastLane = -1, laneSeed = 1;
         let fx = [], flashes = [], missTile = null, missLane = -1, missT = 0;
         let lives = 3, pauseT = 0, backTo = null, hurtLane = -1, hurtY = 0, hurtT = 0;
+        // After losing a heart there is a short safe time: no heart can be lost while the hearts blink.
+        const SAFE_TIME = 3;
+        let safeT = 0;
         const held = new Map();
 
         function rand() { laneSeed = (laneSeed * 16807) % 2147483647; return laneSeed / 2147483647; }
@@ -219,11 +231,13 @@
 
         function startRound() {
             Kit.show(play, { back: false });
+            $('#song-name').textContent = T(song.en, song.fr);
+            lives = 3; laps = 0; score = 0; safeT = 0; renderHud();
             resize();
             melody = parse(song.notes);
             tiles = []; next = 0; scroll = -0.4; laps = 0; score = 0; fx = []; flashes = []; held.clear();
             missTile = null; over = false; started = false; running = true;
-            lives = 3; pauseT = 0; backTo = null; hurtT = 0;
+            lives = 3; pauseT = 0; backTo = null; hurtT = 0; safeT = 0;
             laneSeed = 7 + SONGS.indexOf(song) * 131; lastLane = -1;
             speed = cfg.speed;
             addLap();
@@ -276,13 +290,20 @@
         // Challenge: a miss costs a heart; the game only ends when all hearts are gone.
         function loseLife(t, lane, y) {
             if (over) return;
+            if (safeT > 0) {
+                // Safe time: a wrong tap only makes a soft sound; a tile that slips past is let go.
+                if (t) { t.hit = true; t.done = true; t.skipped = true; next++; if (next >= tiles.length) songDone(); }
+                else Kit.tone(330, { dur: 0.1, vol: 0.05, type: 'triangle' });
+                return;
+            }
             lives--;
             renderHud();
             if (lives <= 0) { missY = y; gameOver(t, lane); return; }
             Kit.tone(260, { to: 180, dur: 0.3, vol: 0.1, type: 'triangle' });
             board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
             for (const k of held.keys()) held.delete(k);
-            pauseT = 1.0; hurtT = 1.0;
+            pauseT = 1.0; hurtT = 1.0; safeT = 1.0 + SAFE_TIME;
+            renderHud();
             if (t) {
                 // The missed tile turns red and the game moves on to the next one.
                 t.hit = true; t.done = true; t.missed = true;
@@ -321,7 +342,7 @@
                 else { Kit.tone(330, { dur: 0.12, vol: 0.05, type: 'triangle' }); t.nudge = 0.4; }
                 return;
             }
-            const slack = rowH * 0.35;
+            const slack = rowH * 0.5;
             if (lane === t.lane && onScreen && y >= top - slack && y <= bottom + slack) {
                 hitTile(t);
                 if (t.long && id != null) held.set(id, t);
@@ -393,6 +414,7 @@
             fx = fx.filter(p => p.life > 0);
             for (const f of flashes) f.life -= dt;
             if (hurtT > 0) hurtT -= dt;
+            if (safeT > 0) { safeT -= dt; if (safeT <= 0) renderHud(); }
             flashes = flashes.filter(f => f.life > 0);
             for (const t of tiles) if (t.nudge) t.nudge = Math.max(0, t.nudge - dt);
             draw(now);
@@ -475,6 +497,16 @@
                     }
                 }
             }
+            // Tiles slide in softly at the top edge.
+            const fade = ctx.createLinearGradient(0, 0, 0, 18);
+            fade.addColorStop(0, 'rgba(31,24,70,0.9)'); fade.addColorStop(1, 'rgba(31,24,70,0)');
+            ctx.fillStyle = fade; ctx.fillRect(0, 0, W, 18);
+            // Safe time after a mistake: a soft glowing frame around the board.
+            if (safeT > 0 && running) {
+                ctx.strokeStyle = `rgba(255,255,255,${(0.35 + 0.3 * Math.sin(now / 120)) * Math.min(1, safeT)})`;
+                ctx.lineWidth = 6;
+                rr(3, 3, W - 6, H - 6, 18); ctx.stroke();
+            }
             if (hurtT > 0 && hurtLane >= 0) {
                 ctx.globalAlpha = Math.min(1, hurtT * 2);
                 ctx.fillStyle = Math.floor(hurtT * 8) % 2 ? 'rgba(255,59,59,0.85)' : 'rgba(255,255,255,0.6)';
@@ -498,7 +530,8 @@
             const el = $('#score');
             el.textContent = score;
             if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
-            $('#hud-stars').innerHTML = mode === 'hard' ? [1, 2, 3].map(i => `<span class="${lives >= i ? '' : 'off'}">❤️</span>`).join('') + ' ' + [1, 2, 3].map(i => `<span class="${laps >= i ? '' : 'off'}">⭐</span>`).join('') : '';
+            $('#hud-stars').classList.toggle('safe', safeT > 0);
+            $('#hud-stars').innerHTML = mode === 'hard' ? [1, 2, 3].map(i => `<span class="heart${lives >= i ? '' : ' off'}">❤️</span>`).join('') + ' ' + [1, 2, 3].map(i => `<span class="${laps >= i ? '' : 'off'}">⭐</span>`).join('') : '';
         }
         function banner(text, color) {
             const el = document.createElement('div');
