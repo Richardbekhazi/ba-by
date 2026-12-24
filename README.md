@@ -16,7 +16,7 @@ Each game folder lives at `https://ba-by.ca/<folder>/` (and multi-mode folders e
 standalone game directly via `?mode=...`):
 
 - **Animals & Nature:** Animal Sounds (`/animals/` — Farm, Wild & Far Away merged on one page), Guess the Animal (`/animals/?mode=quiz`), Animal Wash (`/animal-wash/`), My Tiny Garden (`/tiny-garden/`)
-- **Music & Instruments:** Instruments (`/sounds/?mode=instruments` — 18 instruments), Rainbow Xylophone (`/sounds/?mode=xylophone`), Animal Choir (`/sounds/?mode=choir`), Melody Tiles (`/melody-tiles/?mode=easy`), Melody Challenge (`/melody-tiles/?mode=challenge`)
+- **Music & Instruments:** Instruments (`/sounds/?mode=instruments` — 18 instruments), Rainbow Xylophone (`/sounds/?mode=xylophone`), Melody Tiles (`/melody-tiles/?mode=easy`), Melody Challenge (`/melody-tiles/?mode=challenge`)
 - **Paint, Colors & Pretend:** Finger Painting (`/finger-paint/`), Paint the Picture (`/colors/?mode=paint`), Mix Colors (`/colors/?mode=mix`), Color Jellies (`/colors/?mode=jellies`), Find the Color (`/colors/?mode=find`), Little Car Garage (`/car-garage/`)
 - **Letters, Numbers & World:** Letter Balloons (`/abc/?mode=balloons`), Meet the Letters (`/abc/?mode=meet`), Find the Picture (`/abc/?mode=find`), Feed the Animals (`/numbers/?mode=feed`), Number Pop (`/numbers/?mode=play`), How Many? (`/numbers/?mode=count`), Flags & Capitals (`/flags/?mode=flags`), World Map (`/flags/?mode=map`)
 - **Puzzles & Blocks:** Shape Puzzles (`/puzzles/?mode=shapes`), Picture Puzzles (`/puzzles/?mode=pictures`), Stacky Smiles (`/tetris/`)

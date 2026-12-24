@@ -12,22 +12,10 @@
     <link rel="stylesheet" href="/assets/css/kit.css?v=20261224">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
     <script src="/assets/js/kit.js?v=20261224"></script>
+    <script src="art.js?v=1"></script>
+    <script src="worlds.js?v=1"></script>
     <style>
         :root { --tint: #E4F6DF; }
-        .habitat {
-            position: relative;
-            width: 100%;
-            max-width: 1080px;
-            border-radius: 36px;
-            overflow: hidden;
-            padding: 66px 14px 66px;
-            background: var(--scene);
-            box-shadow: 0 10px 0 rgba(61,53,81,0.1);
-        }
-        .habitat .decor { position: absolute; bottom: 6px; font-size: 40px; opacity: 0.95; pointer-events: none; }
-        .worlds { width: 100%; max-width: 1080px; display: flex; flex-direction: column; gap: 22px; padding-bottom: 18px; }
-        .habitat h2 { position: absolute; top: 14px; left: 0; right: 0; margin: 0; text-align: center; font-family: 'Fredoka One', system-ui, sans-serif; font-weight: 400; font-size: clamp(1.6rem, 6vw, 2.4rem); color: #fff; -webkit-text-stroke: 1.5px rgba(61,53,81,0.25); paint-order: stroke fill; text-shadow: 0 4px 0 rgba(61,53,81,0.25); }
-        .animals { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px 8px; }
         .animal {
             position: relative;
             border: 0;
@@ -71,7 +59,114 @@
         .choices .animal .name { font-size: clamp(1.05rem, 3.6vw, 1.6rem); }
         .choices .animal.dim { opacity: 0.35; }
         .choices .animal.right { box-shadow: 0 5px 0 var(--green-d), 0 0 0 5px var(--green); }
-        @media (max-width: 560px) { .animals { grid-template-columns: repeat(3, 1fr); } .habitat { padding-top: 60px; border-radius: 26px; } }
+        /* ---------- The living farm: one painted world, wider than a phone, that slides to each animal ---------- */
+        #world { padding: 0; animation: none; }
+        .view { position: fixed; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-x; background: var(--ground, #74C05C); }
+        .view::-webkit-scrollbar { display: none; }
+        .land { position: absolute; left: 0; bottom: 0; width: calc(var(--u) * 1600px); height: calc(var(--u) * 900px); overflow: hidden; }
+        .land > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        .prop { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        .cloud { animation: cloud-go linear infinite; }
+        @keyframes cloud-go { from { transform: translateX(-1300px); } to { transform: translateX(1500px); } }
+        .sun { animation: spin 60s linear infinite; }
+        .blades { animation: spin 14s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .ripple-line { animation: ripple 3.4s ease-in-out infinite; }
+        @keyframes ripple { 50% { transform: translateX(16px); opacity: 0.2; } }
+        .land .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: tree-sway 5.5s ease-in-out infinite; }
+        g[transform].sway { animation: none; }
+        @keyframes tree-sway { 50% { transform: rotate(1.6deg); } }
+
+        .critter { position: absolute; left: calc(var(--x) * var(--u) * 1px); top: calc(var(--y) * var(--u) * 1px); width: calc(var(--s) * var(--u) * 1px); aspect-ratio: 1; transform: translate(-50%, -95%); border: 0; padding: 0; background: none; pointer-events: none; }
+        .critter .hit { position: absolute; left: 50%; top: 54%; width: max(92%, 58px); height: max(92%, 58px); transform: translate(-50%, -50%); border-radius: 42%; pointer-events: auto; }
+        .critter:focus-visible { outline: none; }
+        .critter:focus-visible .hit { outline: 4px solid var(--teal); }
+        .critter > * { pointer-events: none; }
+        .critter svg { width: 100%; height: 100%; display: block; overflow: visible; }
+        .critter .shade { position: absolute; left: 12%; right: 12%; bottom: 1%; height: 9%; border-radius: 50%; background: rgba(40, 40, 60, 0.2); }
+        .critter.in-air .shade { display: none; }
+        .critter .go, .critter .turn, .critter .act { position: absolute; inset: 0; }
+        .critter .turn { transition: transform 0.25s; }
+        .critter .act { transform-origin: 50% 95%; }
+        /* Everyone breathes, blinks and wags a little, each in its own time. */
+        .critter .torso { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite; animation-delay: var(--d); }
+        @keyframes breathe { 50% { transform: scale(1.012, 1.03); } }
+        .critter .head { animation: nod 4.6s ease-in-out infinite; animation-delay: var(--d); }
+        @keyframes nod { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-3deg); } 60% { transform: translateY(2px) rotate(2deg); } }
+        .critter .tail { animation: wag 1.7s ease-in-out infinite; animation-delay: var(--d); }
+        @keyframes wag { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(8deg); } }
+        .critter .tail.fastt { animation-duration: 0.35s; }
+        .critter .eye { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 4.4s linear infinite; animation-delay: var(--d); }
+        @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(0.08); } }
+        .critter .leg { transform-box: fill-box; transform-origin: 50% 0; }
+        .critter.walking .leg.a { animation: step 0.44s ease-in-out infinite; }
+        .critter.walking .leg.b { animation: step 0.44s ease-in-out infinite reverse; }
+        .critter.running .leg.a, .critter.running .leg.b { animation-duration: 0.26s; }
+        @keyframes step { 0%, 100% { transform: rotate(20deg); } 50% { transform: rotate(-20deg); } }
+        .critter.walking .act { animation: trot 0.44s ease-in-out infinite; }
+        .critter.running .act { animation: trot 0.26s ease-in-out infinite; }
+        @keyframes trot { 50% { transform: translateY(-3%); } }
+        .critter.flying .wing, .critter.playing .wing, .critter.in-air .wing { animation: flap 0.34s ease-in-out infinite; }
+        .critter.flying .wing.right, .critter.playing .wing.right, .critter.in-air .wing.right { animation-name: flap-r; }
+        .critter .wing.fast { animation: flap 0.09s linear infinite !important; }
+        .critter .wing.slow { animation-duration: 0.7s !important; }
+        @keyframes flap { 50% { transform: scaleY(0.55) rotate(9deg); } }
+        @keyframes flap-r { 50% { transform: scaleY(0.55) rotate(-9deg); } }
+        .critter.in-air .act { animation: hover 3s ease-in-out infinite; }
+        @keyframes hover { 50% { transform: translateY(-7%); } }
+        /* In the water: no legs, a gentle bob and a ring of water in front. */
+        .critter.wet .leg, .critter.wet .shade { display: none; }
+        .critter.wet .act { animation: bob-water 2.8s ease-in-out infinite; }
+        @keyframes bob-water { 50% { transform: translateY(3%) rotate(-1.5deg); } }
+        .critter .water { position: absolute; left: -4%; right: -4%; bottom: 0; height: 24%; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,0.55) 0 7%, var(--water, #73C6F0) 14% 100%); -webkit-mask: linear-gradient(180deg, transparent 34%, #000 48%); mask: linear-gradient(180deg, transparent 34%, #000 48%); }
+        .critter.playing .act { animation: hooray 0.62s cubic-bezier(0.34, 1.4, 0.64, 1) 3; }
+        @keyframes hooray { 0%, 100% { transform: translateY(0) scale(1); } 15% { transform: scale(1.1, 0.88); } 45% { transform: translateY(-17%) scale(0.96, 1.07); } 80% { transform: translateY(0) scale(1.06, 0.94); } }
+        .critter.dancing .act { animation: dance 0.7s ease-in-out infinite; animation-delay: var(--d); }
+        @keyframes dance { 0%, 100% { transform: rotate(-7deg); } 25% { transform: translateY(-12%) rotate(0); } 50% { transform: rotate(7deg); } 75% { transform: translateY(-12%) rotate(0); } }
+        /* The new friend: a glowing ring and a bouncing arrow say "tap me". */
+        .critter.new .act { animation: wiggle 1.5s ease-in-out infinite; }
+        @keyframes wiggle { 0%, 55%, 100% { transform: rotate(0) scale(1); } 65% { transform: rotate(-6deg) scale(1.05); } 78% { transform: rotate(6deg) scale(1.05); } 90% { transform: rotate(-3deg); } }
+        .critter .ring { display: none; position: absolute; left: 6%; right: 6%; bottom: -2%; height: 17%; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 0 18px 4px rgba(255, 230, 120, 0.95), inset 0 0 14px rgba(255, 230, 120, 0.9); animation: ring 1.2s ease-in-out infinite; }
+        .critter.new .ring { display: block; }
+        @keyframes ring { 50% { transform: scale(1.12); opacity: 0.55; } }
+        .critter .arrow { display: none; position: absolute; left: 50%; top: var(--top, -14%); width: 38px; height: 34px; margin-left: -19px; background: #FFD54A; clip-path: polygon(0 0, 100% 0, 50% 100%); filter: drop-shadow(0 3px 0 #E0A800); animation: arrow 0.8s ease-in-out infinite; }
+        .critter.new .arrow { display: block; }
+        @keyframes arrow { 50% { transform: translateY(-12px); } }
+        .critter .tag { position: absolute; left: 50%; top: var(--top, -12%); transform: translate(-50%, -30%) scale(0); padding: 6px 18px; border-radius: 999px; background: #fff; box-shadow: 0 5px 0 rgba(61, 53, 81, 0.16); font-family: 'Fredoka One', system-ui, sans-serif; font-size: clamp(1.2rem, 3.4vh, 1.9rem); white-space: nowrap; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .critter.playing .tag { transform: translate(-50%, -30%) scale(1); }
+
+        /* Paw prints fill in as friends arrive. */
+        .album { position: fixed; z-index: 65; top: calc(var(--safe-top) + 2px); left: 50%; transform: translateX(-50%); max-width: min(620px, calc(100vw - 330px)); padding: 6px 16px 7px; border-radius: 24px; background: rgba(255, 255, 255, 0.9); box-shadow: 0 4px 0 rgba(61, 53, 81, 0.14); text-align: center; pointer-events: none; }
+        .album b { font-family: 'Fredoka One', system-ui, sans-serif; font-weight: 400; font-size: 1.15rem; line-height: 1.1; white-space: nowrap; }
+        .paws { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+        .paws svg { width: 19px; height: 19px; fill: #DAD4E4; transition: fill 0.3s; }
+        .paws svg.on { fill: #FF8A3D; }
+        .paws svg.pop { animation: paw 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        @keyframes paw { 40% { transform: scale(1.9) rotate(-18deg); } }
+        .side { position: fixed; z-index: 64; top: 50%; width: 64px; height: 64px; margin-top: -32px; border: 4px solid #fff; border-radius: 50%; padding: 0; background: #FF9F43; box-shadow: 0 6px 0 #DB7415, 0 10px 20px rgba(61, 53, 81, 0.25); display: grid; place-items: center; }
+        .side:active { transform: translateY(5px); box-shadow: none; }
+        .side svg { width: 34px; height: 34px; }
+        #prev { left: max(10px, env(safe-area-inset-left)); }
+        #next { right: max(10px, env(safe-area-inset-right)); }
+        #next.glow { animation: glow 1.3s ease-in-out infinite; }
+        @keyframes glow { 50% { transform: scale(1.14); } }
+        #redo { position: fixed; z-index: 64; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); min-width: 46px; height: 46px; padding: 0 13px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.85); box-shadow: 0 4px 0 rgba(61, 53, 81, 0.16); font-family: 'Fredoka One', system-ui, sans-serif; font-size: 1.05rem; }
+        #redo.sure { background: var(--pink); color: #fff; }
+        /* The gate to the next place. */
+        #gate { position: fixed; z-index: 66; left: 50%; top: 50%; width: min(430px, 82vw); transform: translate(-50%, -46%); border: 0; padding: 0; background: none; animation: gate-in 0.8s cubic-bezier(0.34, 1.4, 0.64, 1); filter: drop-shadow(0 16px 20px rgba(61, 53, 81, 0.35)); }
+        #gate svg { width: 100%; max-height: 74vh; display: block; }
+        #gate .doors { animation: gate-wait 1.4s ease-in-out infinite; transform-origin: 215px 260px; }
+        #gate .animal-in { position: absolute; left: 31%; bottom: 7%; width: 38%; }
+        @keyframes gate-in { from { transform: translate(-50%, 60%) scale(0.4); opacity: 0; } }
+        @keyframes gate-wait { 50% { transform: scale(1.02); } }
+        #veil { position: fixed; inset: 0; z-index: 68; background: var(--veil, #fff); pointer-events: none; clip-path: circle(0 at 50% 50%); }
+        @media (max-width: 700px) and (orientation: portrait) {
+            .album { top: calc(var(--safe-top) + 58px); max-width: calc(100vw - 20px); }
+            .paws svg { width: 15px; height: 15px; }
+            .side { width: 56px; height: 56px; }
+        }
+        @media (max-height: 520px) { .album { padding: 4px 12px 5px; } .album b { font-size: 0.95rem; } .paws svg { width: 13px; height: 13px; } .side { width: 54px; height: 54px; } }
+        @media (prefers-reduced-motion: reduce) { .land *, .critter * { animation: none !important; } }
         /* Phone held sideways: use the width, not the height. */
         @media (orientation: landscape) and (max-height: 520px) {
             #quiz { display: grid; height: 100vh; height: 100dvh; grid-template: "hud choices" auto "ear choices" 1fr "say choices" auto / auto minmax(0, 1fr); align-items: center; justify-items: center; column-gap: 20px; }
@@ -85,19 +180,14 @@
     </style>
 </head>
 <body>
-    <main class="kit-screen" id="start">
-        <h1 class="kit-title" style="--title-shadow:#4CC26A"><span class="bob" data-fr="Safari">Animal</span> <span class="bob" style="animation-delay:-1.3s" data-fr="des animaux">Safari</span></h1>
-        <p class="kit-sub" data-fr="Touche les animaux pour entendre leurs vrais cris !">Tap the animals to hear their real sounds!</p>
-        <div class="kit-modes">
-            <button class="kit-mode" type="button" data-world="farm" style="--c:#4CC26A"><span class="kit-mode-art"><span>🐮</span></span><span class="kit-mode-label"><b data-fr="La ferme">The farm</b><small data-fr="Meuh, coin-coin, cocorico !">Moo, quack, cock-a-doodle-doo!</small></span></button>
-            <button class="kit-mode" type="button" data-world="wild" style="--c:#FF9F43"><span class="kit-mode-art"><span>🦁</span></span><span class="kit-mode-label"><b data-fr="La nature sauvage">The wild</b><small data-fr="Lions, loups et pingouins">Lions, wolves and penguins</small></span></button>
-            <button class="kit-mode" type="button" data-world="far" style="--c:#A66BFF"><span class="kit-mode-art"><span>🐫</span></span><span class="kit-mode-label"><b data-fr="Très loin">Far away</b><small data-fr="Chameaux, hippos et crocos">Camels, hippos and gators</small></span></button>
-            <button class="kit-mode" type="button" id="go-quiz" style="--c:#4FB8FF"><span class="kit-badge" id="quiz-badge"></span><span class="kit-mode-art"><span>🎧</span></span><span class="kit-mode-label"><b data-fr="Qui fait ce bruit ?">Who says that?</b><small data-fr="Écoute et trouve l'animal">Listen and find the animal</small></span></button>
-        </div>
-    </main>
-
     <main class="kit-screen" id="world" hidden>
-        <div class="worlds" id="worlds"></div>
+        <div class="view" id="view"><div class="land" id="land"></div></div>
+        <div class="album" id="album" role="status"><b id="place"></b><div class="paws" id="paws"></div></div>
+        <button type="button" class="side" id="prev" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="side" id="next" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" id="redo">↻</button>
+        <button type="button" id="gate" hidden></button>
+        <div id="veil" aria-hidden="true"></div>
     </main>
 
     <main class="kit-screen" id="quiz" hidden>
@@ -116,20 +206,17 @@
         const SOUND_BASE = 'https://www.google.com/logos/fnbx/animal_sounds/';
         const A = (name, fr, file, emoji) => ({ name, fr, file, emoji });
         const WORLDS = {
-            farm: { name: ['The farm', 'La ferme'], scene: 'linear-gradient(180deg, #9EDCFF 0%, #D9F2FF 45%, #9BDB7E 45.5%, #7CC864 100%)', tint: '#E4F6DF',
-                decor: [['🌳', 2], ['🌻', 22], ['🏡', 48], ['🚜', 72], ['🌻', 92]],
+            farm: { name: ['The farm', 'La ferme'],
                 animals: [A('Dog', 'Chien', 'dog', '🐶'), A('Cat', 'Chat', 'cat', '🐱'), A('Cow', 'Vache', 'cow', '🐮'), A('Pig', 'Cochon', 'pig', '🐷'), A('Sheep', 'Mouton', 'sheep', '🐑'),
                     A('Duck', 'Canard', 'duck', '🦆'), A('Chicken', 'Poule', 'chicken', '🐔'), A('Rooster', 'Coq', 'rooster', '🐓'), A('Horse', 'Cheval', 'horse', '🐎'), A('Turkey', 'Dinde', 'turkey', '🦃'),
                     A('Rabbit', 'Lapin', 'rabbit', '🐰'), A('Frog', 'Grenouille', 'frog', '🐸'), A('Owl', 'Hibou', 'owl', '🦉'), A('Mouse', 'Souris', 'rat', '🐭'), A('Robin', 'Merle', 'robin', '🐦'),
                     A('Dove', 'Colombe', 'dove', '🕊️'), A('Bee', 'Abeille', 'bee', '🐝'), A('Guinea pig', 'Cochon d’Inde', 'guinea-pig', '🐹')] },
-            wild: { name: ['The wild', 'La nature sauvage'], scene: 'linear-gradient(180deg, #FFB86B 0%, #FFE0A8 42%, #E8C46A 42.5%, #C9A24B 100%)', tint: '#FFEFD6',
-                decor: [['🌴', 2], ['🌵', 24], ['🌳', 48], ['🌾', 72], ['🌴', 92]],
+            wild: { name: ['The wild', 'La nature sauvage'],
                 animals: [A('Lion', 'Lion', 'lion', '🦁'), A('Tiger', 'Tigre', 'tiger', '🐯'), A('Elephant', 'Éléphant', 'elephant', '🐘'), A('Zebra', 'Zèbre', 'zebra', '🦓'), A('Giraffe', 'Girafe', 'giraffe', '🦒'),
                     A('Gorilla', 'Gorille', 'ape', '🦍'), A('Panda', 'Panda', 'panda', '🐼'), A('Wolf', 'Loup', 'wolf', '🐺'), A('Moose', 'Orignal', 'moose', '🫎'), A('Raccoon', 'Raton laveur', 'raccoon', '🦝'),
                     A('Otter', 'Loutre', 'otter', '🦦'), A('Penguin', 'Manchot', 'penguin', '🐧'), A('Swan', 'Cygne', 'swan', '🦢'), A('Shark', 'Requin', 'shark', '🦈'), A('Bat', 'Chauve-souris', 'bat', '🦇'),
                     A('Hedgehog', 'Hérisson', 'hedgehog', '🦔'), A('Leopard', 'Léopard', 'leopard', '🐆')] },
-            far: { name: ['Far away', 'Très loin'], scene: 'linear-gradient(180deg, #C9B6FF 0%, #F1E3FF 44%, #F4D58D 44.5%, #E8B85C 100%)', tint: '#EFE6FF',
-                decor: [['🌴', 2], ['🏜️', 24], ['⛰️', 48], ['🌵', 72], ['🌴', 92]],
+            far: { name: ['Far away', 'Très loin'],
                 animals: [A('Camel', 'Chameau', 'camel', '🐫'), A('Buffalo', 'Buffle', 'buffalo', '🐃'), A('Yak', 'Yak', 'yak', '🐂'), A('Alpaca', 'Alpaga', 'alpaca', '🦙'), A('Antelope', 'Antilope', 'antelope', '🦌'),
                     A('Rhino', 'Rhinocéros', 'rhinoceros', '🦏'), A('Hippo', 'Hippopotame', 'hippopotamus', '🦛'), A('Alligator', 'Alligator', 'alligator', '🐊'), A('Rattlesnake', 'Serpent à sonnette', 'rattlesnake', '🐍'),
                     A('Lizard', 'Lézard', 'lizard', '🦎'), A('Scorpion', 'Scorpion', 'scorpion', '🦂'), A('Crow', 'Corbeau', 'crow', '🐦‍⬛'), A('Falcon', 'Faucon', 'falcon', '🦅')] }
@@ -162,42 +249,286 @@
             document.title = T('Guess the Animal', 'Qui fait ce bruit ?');
         }
         Kit.topbar();
-        Kit.onLeave(world, stopSound);
+        Kit.onLeave(world, () => { stopSound(); clearInterval(strollTimer); });
         Kit.onLeave(quiz, stopSound);
 
-        // ---------------- 🌍 ALL HABITATS (Farm + Wild + Far Away merged) ----------------
+        // ---------------- 🌍 THE LIVING WORLDS: tap a friend, and the next one arrives ----------------
         const WORLD_IDS = ['farm', 'wild', 'far'];
-        const WORLD_ICONS = { farm: '🐮', wild: '🦁', far: '🐫' };
-        function renderAllWorlds() {
-            $('#worlds').innerHTML = WORLD_IDS.map(id => {
-                const w = WORLDS[id];
-                const decor = w.decor.map(([e, x]) => `<span class="decor" style="left:${x}%" aria-hidden="true">${e}</span>`).join('');
-                const cards = w.animals.map((a, i) =>
-                    `<button type="button" class="animal" data-w="${id}" data-i="${i}" style="animation-delay:${Math.min(i, 12) * 0.025}s" aria-label="${nameOf(a)}"><span class="pic" aria-hidden="true">${a.emoji}</span><span class="name">${nameOf(a)}</span></button>`).join('');
-                return `<section class="habitat" style="--scene:${w.scene}"><h2>${WORLD_ICONS[id]} ${T(...w.name)}</h2>${decor}<div class="animals">${cards}</div></section>`;
-            }).join('');
+        const PLACES = AnimalWorlds;
+        const idOf = a => ({ rat: 'mouse', 'guinea-pig': 'guinea', ape: 'gorilla', rhinoceros: 'rhino', hippopotamus: 'hippo' }[a.file] || a.file);
+        // How many friends have been met in each place, kept for next time.
+        const saved = Kit.store.json('safari-met', {});
+        const met = {};
+        WORLD_IDS.forEach(id => { const n = Number(saved[id]); met[id] = Number.isInteger(n) ? Math.max(0, Math.min(WORLDS[id].animals.length, n)) : 0; });
+        const full = id => met[id] >= WORLDS[id].animals.length;
+        const isOpen = id => { const i = WORLD_IDS.indexOf(id); return i === 0 || full(WORLD_IDS[i - 1]) || met[id] > 0 || Kit.store.get('safari-open-' + id) === '1'; };
+        let place = WORLD_IDS.includes(Kit.store.get('safari-place')) ? Kit.store.get('safari-place') : 'farm';
+        if (!isOpen(place)) place = 'farm';
+        let shown = 0, unit = 1, strollTimer = 0, moving = false, arriving = false;
+        const view = $('#view'), land = $('#land');
+        const critter = i => land.querySelector(`.critter[data-i="${i}"]`);
+        const PAW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11c3.4 0 6.4 3.4 6.4 6.4 0 2.300-1.700 3.600-3.600 3.600-1.200 0-1.800-.5-2.800-.5s-1.600.5-2.800.5c-1.900 0-3.600-1.300-3.600-3.600 0-3 3-6.400 6.400-6.400z"/><ellipse cx="4.300" cy="10.800" rx="2.300" ry="3" /><ellipse cx="19.700" cy="10.800" rx="2.300" ry="3"/><ellipse cx="9" cy="5.300" rx="2.400" ry="3.300"/><ellipse cx="15" cy="5.300" rx="2.400" ry="3.300"/></svg>';
+
+        function fit() {
+            const oldMid = (view.scrollLeft + innerWidth / 2) / unit;
+            unit = Math.max(innerHeight / 900, innerWidth / 1600);
+            land.style.setProperty('--u', unit);
+            view.scrollLeft = oldMid * unit - innerWidth / 2;
         }
-        $('#worlds').addEventListener('click', event => {
-            const btn = event.target.closest('.animal');
-            if (!btn) return;
-            const a = WORLDS[btn.dataset.w].animals[Number(btn.dataset.i)];
-            document.querySelectorAll('.animal.playing').forEach(b => b.classList.remove('playing'));
-            btn.classList.add('playing');
-            Kit.burstFrom(btn, ['#FFD54A', '#fff', '#FF6B8B'], 18, 0.8);
+        function lookAt(i, smooth) {
+            const a = WORLDS[place].animals[i], s = a && PLACES[place].spots[idOf(a)];
+            if (!s) return;
+            const left = s[0] * unit - innerWidth / 2;
+            view.scrollTo({ left, behavior: smooth && !Kit.reduceMotion() ? 'smooth' : 'auto' });
+        }
+        function renderAlbum(pop) {
+            const list = WORLDS[place].animals, n = met[place];
+            $('#place').textContent = T(...PLACES[place].name);
+            $('#paws').innerHTML = list.map((_, i) => PAW.replace('<svg', `<svg class="${i < n ? 'on' : ''}${i === pop ? ' pop' : ''}"`)).join('');
+            $('#album').setAttribute('aria-label', T(`${n} of ${list.length} animals`, `${n} animaux sur ${list.length}`));
+            const at = WORLD_IDS.indexOf(place), prev = WORLD_IDS[at - 1], next = WORLD_IDS[at + 1];
+            $('#prev').hidden = !prev;
+            $('#next').hidden = !next || !isOpen(next);
+            $('#next').classList.toggle('glow', full(place));
+            if (prev) $('#prev').setAttribute('aria-label', T(...PLACES[prev].name));
+            if (next) $('#next').setAttribute('aria-label', T(...PLACES[next].name));
+            $('#redo').hidden = !n;
+            $('#redo').classList.remove('sure');
+            $('#redo').textContent = '↻';
+            $('#redo').setAttribute('aria-label', T('Start again', 'Recommencer'));
+        }
+        // Tall animals (giraffe) and hats of air: where the name tag goes.
+        const TOP = { giraffe: '-24%', antelope: '-30%', bee: '4%', mouse: '10%', guinea: '16%', otter: '18%', alligator: '16%', hedgehog: '10%', lizard: '14%', pig: '-2%', rabbit: '-6%' };
+        function addCritter(i) {
+            const a = WORLDS[place].animals[i], id = idOf(a), [x, y, size, dir, how] = PLACES[place].spots[id];
+            const el = document.createElement('button');
+            el.type = 'button';
+            el.className = 'critter' + (how === 'swim' ? ' wet' : how === 'hover' ? ' in-air' : '');
+            el.dataset.i = i;
+            el.setAttribute('aria-label', nameOf(a));
+            el.style.cssText = `--x:${x};--y:${y};--s:${size};--d:${-(i * 0.73 % 4).toFixed(2)}s;--top:${TOP[id] || '-12%'};z-index:${Math.round(y)}`;
+            el.innerHTML = `<span class="go"><span class="shade"></span><span class="ring"></span><span class="turn" style="transform:scaleX(${dir})"><span class="act">${AnimalArt.draw(id)}</span></span>${how === 'swim' ? '<span class="water"></span>' : ''}<span class="hit"></span><span class="arrow"></span><span class="tag">${nameOf(a)}</span></span>`;
+            el._spot = { x, y, size, dir, how, dx: 0 };
+            land.appendChild(el);
+            shown = Math.max(shown, i + 1);
+            return el;
+        }
+        const face = (el, dir) => { el.querySelector('.turn').style.transform = `scaleX(${dir})`; };
+
+        // Each friend comes in its own way.
+        function arrive(i) {
+            arriving = true;
+            const el = addCritter(i), s = el._spot, go = el.querySelector('.go');
+            lookAt(i, true);
+            const settled = () => {
+                arriving = false;
+                el.classList.remove('walking', 'running', 'flying');
+                face(el, s.dir);
+                el.classList.add('new');
+                sfx.boing(Kit.note(i % 8));
+                nudge(i);
+            };
+            if (Kit.reduceMotion()) { settled(); return; }
+            // Comes from the nearer side of the world; far enough to start outside the screen.
+            const from = s.x < 800 ? -1 : 1, far = Math.min((innerWidth / unit) * 0.6 + s.size, from < 0 ? s.x + s.size : 1600 - s.x + s.size);
+            const px = v => (v * unit).toFixed(1) + 'px';
+            let frames, ms = 1700, easing = 'ease-out';
+            if (s.how === 'walk' || s.how === 'run') {
+                el.classList.add('walking');
+                if (s.how === 'run') el.classList.add('running');
+                face(el, -from);
+                ms = Math.max(1100, far * (s.how === 'run' ? 1.9 : 3));
+                ms = Math.min(ms, 2600);
+                easing = 'cubic-bezier(0.3, 0.4, 0.5, 1)';
+                frames = [{ transform: `translateX(${px(from * far)})` }, { transform: 'none' }];
+                for (let k = 0; k < 5; k++) Kit.noise({ at: 0.15 + k * 0.28, dur: 0.06, freq: 420, vol: 0.05 });
+            } else if (s.how === 'fly' || s.how === 'hover') {
+                el.classList.add('flying');
+                face(el, -from);
+                ms = 2000;
+                easing = 'cubic-bezier(0.3, 0.2, 0.3, 1)';
+                frames = [{ transform: `translate(${px(from * far)}, ${px(-Math.min(300, s.y * 0.6))})` }, { transform: `translate(${px(from * far * 0.35)}, ${px(60)})`, offset: 0.6 }, { transform: 'none' }];
+                sfx.whoosh();
+            } else if (s.how === 'hop') {
+                const far2 = from * 230;
+                face(el, -from);
+                frames = [0, 1, 2, 3, 4, 5, 6].map(k => ({ transform: `translate(${px(far2 * (1 - k / 6))}, ${px(k % 2 ? -70 : 0)}) ${k % 2 ? 'scale(0.96, 1.06)' : 'scale(1.06, 0.92)'}`, opacity: k ? 1 : 0 }));
+                easing = 'linear';
+                [0.2, 0.75, 1.3].forEach((at, k) => Kit.tone(300 + k * 60, { at, to: 520 + k * 60, dur: 0.14, vol: 0.09 }));
+            } else if (s.how === 'swim') {
+                const side = s.dir * -130;
+                frames = [{ transform: `translate(${px(side)}, 0) scale(0.55)`, opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: 'none', opacity: 1 }];
+                sfx.splash();
+            } else {
+                go.style.transformOrigin = '50% 95%';
+                frames = [{ transform: 'scale(0.2, 0)' }, { transform: `translateY(${px(-70)}) scale(0.94, 1.12)`, offset: 0.55 }, { transform: 'scale(1.12, 0.86)', offset: 0.8 }, { transform: 'none' }];
+                ms = 900;
+                sfx.pop();
+            }
+            go.animate(frames, { duration: ms, easing, fill: 'backwards' });
+            // A timer, not the animation's own end, so a hidden tab can never leave a friend stuck.
+            Kit.later(settled, ms);
+        }
+        // A little reminder when nobody taps for a while.
+        let nudgeTimer = 0;
+        function nudge(i) {
+            clearTimeout(nudgeTimer);
+            nudgeTimer = Kit.later(() => {
+                const el = critter(i);
+                if (!el || !el.classList.contains('new')) return;
+                lookAt(i, true);
+                say('Look! Tap the new friend!', `Regarde${NBSP}! Touche le nouvel ami${NBSP}!`);
+                nudge(i);
+            }, 12000);
+        }
+
+        land.addEventListener('click', event => {
+            const el = event.target.closest('.critter');
+            if (!el || moving || el.classList.contains('dancing')) return;
+            const i = Number(el.dataset.i), a = WORLDS[place].animals[i];
+            const isNew = el.classList.contains('new');
+            if (!isNew && i >= met[place]) return; // still on its way
+            land.querySelectorAll('.critter.playing').forEach(b => b.classList.remove('playing'));
+            el.classList.remove('new', 'walking');
+            void el.offsetWidth;
+            el.classList.add('playing');
+            Kit.burstFrom(el.querySelector('.hit'), ['#FFD54A', '#fff', '#FF6B8B'], isNew ? 30 : 14, 0.9);
             sfx.pop();
             stopSound();
             const req = playReq;
-            // Say the name, then play the real sound.
             say(a.name, a.fr);
-            Kit.later(() => { if (req === playReq) playAnimal(a, () => btn.classList.remove('playing')); }, 750);
-            Kit.later(() => { if (req + 1 >= playReq) btn.classList.remove('playing'); }, 6000);
+            const done = () => el.classList.remove('playing');
+            Kit.later(() => { if (req === playReq) playAnimal(a, done); }, 750);
+            Kit.later(() => { if (playReq <= req + 1) done(); }, 5000);
+            if (!isNew) return;
+            met[place]++;
+            Kit.store.setJson('safari-met', met);
+            renderAlbum(i);
+            sfx.sparkle();
+            if (full(place)) Kit.later(party, 3600);
+            else Kit.later(() => arrive(i + 1), 2300);
         });
-        function openWorlds() {
-            Kit.show(world, { back: false });
-            Kit.tint('#E4F6DF');
-            renderAllWorlds();
-            say('Tap an animal!', `Touche un animal${NBSP}!`);
+
+        // Everybody is here: they dance, and the gate to the next place opens.
+        function party() {
+            const next = WORLD_IDS[WORLD_IDS.indexOf(place) + 1];
+            stopSound();
+            land.querySelectorAll('.critter').forEach(c => { c.classList.remove('playing', 'walking'); c.classList.add('dancing'); });
+            Kit.confetti(160);
+            sfx.fanfare();
+            [0, 4, 7, 4, 0, 4, 7, 11].forEach((n, k) => Kit.tone(Kit.note(n), { at: 0.9 + k * 0.26, dur: 0.3, vol: 0.1, type: 'triangle' }));
+            if (next) {
+                Kit.cheer(T('Everyone is here!', `Tout le monde est là${NBSP}!`), 2600);
+                say('Hooray! All the animals are here!', `Hourra${NBSP}! Tous les animaux sont là${NBSP}!`);
+            } else {
+                const total = WORLD_IDS.reduce((n, id) => n + met[id], 0);
+                Kit.cheer(T(`🏆 ${total} animals!`, `🏆 ${total} animaux${NBSP}!`), 3200);
+                say(`Wow! You met ${total} animals!`, `Bravo${NBSP}! Tu as rencontré ${total} animaux${NBSP}!`);
+            }
+            Kit.later(() => Kit.confetti(120), 1800);
+            Kit.later(() => {
+                land.querySelectorAll('.critter').forEach(c => c.classList.remove('dancing'));
+                stroll();
+                if (next) openGate(next);
+            }, 4200);
         }
+        function openGate(next) {
+            const first = idOf(WORLDS[next].animals[0]), g = $('#gate');
+            const wood = '#A9693C', dark = '#7D4A28';
+            g.innerHTML = `<svg viewBox="0 0 430 400" aria-hidden="true">
+                <path d="M62 392 V170 Q62 96 215 96 Q368 96 368 170 V392 Z" fill="${PLACES[next].tint}"/><path d="M62 392 V330 Q215 300 368 330 V392 Z" fill="${PLACES[next].ground}"/>
+                <g class="doors"><path d="M62 392 V150 L20 176 V396 Z M368 392 V150 L410 176 V396 Z" fill="${wood}"/><path d="M62 230 L20 246 M62 310 L20 322 M368 230 L410 246 M368 310 L410 322" stroke="${dark}" stroke-width="7"/></g>
+                <rect x="46" y="96" width="30" height="300" rx="10" fill="${dark}"/><rect x="354" y="96" width="30" height="300" rx="10" fill="${dark}"/>
+                <path d="M22 44 H408 Q420 44 420 58 V108 Q420 122 408 122 H22 Q10 122 10 108 V58 Q10 44 22 44 Z" fill="${wood}"/><path d="M24 62 H190 M250 104 H404 M60 110 H150" stroke="${dark}" stroke-width="4" opacity="0.5" stroke-linecap="round"/>
+                <text x="215" y="98" text-anchor="middle" font-family="'Fredoka One', system-ui, sans-serif" font-size="42" fill="#fff" stroke="${dark}" stroke-width="7" paint-order="stroke">${T(...PLACES[next].name)}</text>
+                </svg><span class="critter-in animal-in">${AnimalArt.draw(first)}</span>`;
+            g.setAttribute('aria-label', T(...PLACES[next].name));
+            g.dataset.next = next;
+            g.hidden = false;
+            sfx.grow();
+            say(`Tap the gate! Let's go to ${T(...PLACES[next].name).toLowerCase()}!`, `Touche la porte${NBSP}! On y va${NBSP}!`);
+        }
+        $('#gate').addEventListener('click', () => travel($('#gate').dataset.next));
+        $('#prev').addEventListener('click', () => travel(WORLD_IDS[WORLD_IDS.indexOf(place) - 1]));
+        $('#next').addEventListener('click', () => travel(WORLD_IDS[WORLD_IDS.indexOf(place) + 1]));
+        function travel(to) {
+            if (moving || !to) return;
+            const veil = $('#veil');
+            sfx.whoosh();
+            if (Kit.reduceMotion()) { openWorld(to); return; }
+            moving = true;
+            stopSound();
+            veil.style.setProperty('--veil', PLACES[to].ground);
+            const open = 'circle(80vmax at 50% 50%)', shut = 'circle(0 at 50% 50%)';
+            veil.animate([{ clipPath: shut }, { clipPath: open }], { duration: 450, easing: 'ease-in', fill: 'forwards' });
+            setTimeout(() => {
+                moving = false;
+                openWorld(to);
+                veil.getAnimations().forEach(a => a.cancel());
+                veil.animate([{ clipPath: open }, { clipPath: shut }], { duration: 550, easing: 'ease-out' });
+            }, 480);
+        }
+        // Start this place again: the first tap asks, the second one does it (so a toddler can't by accident).
+        let sureTimer = 0;
+        $('#redo').addEventListener('click', () => {
+            const b = $('#redo');
+            clearTimeout(sureTimer);
+            if (!b.classList.contains('sure')) {
+                b.classList.add('sure');
+                b.textContent = T('Start again?', `Recommencer${NBSP}?`);
+                sureTimer = setTimeout(() => { b.classList.remove('sure'); b.textContent = '↻'; }, 3000);
+                return;
+            }
+            // Places already opened stay open: only the friends here go home.
+            const next = WORLD_IDS[WORLD_IDS.indexOf(place) + 1];
+            if (next && isOpen(next)) Kit.store.set('safari-open-' + next, '1');
+            met[place] = 0;
+            Kit.store.setJson('safari-met', met);
+            travel(place);
+        });
+
+        // Friends who live on the ground take little walks, so the place feels alive.
+        function stroll() {
+            clearInterval(strollTimer);
+            if (Kit.reduceMotion()) return;
+            strollTimer = setInterval(() => {
+                if (document.hidden || moving) return;
+                const list = [...land.querySelectorAll('.critter')].filter(c => ['walk', 'run'].includes(c._spot.how) && Number(c.dataset.i) < met[place] && !c.matches('.playing, .walking, .dancing, .new') && c._spot.y > 560);
+                const c = Kit.pick(list);
+                if (!c) return;
+                const s = c._spot, to = Math.abs(s.dx) > 12 ? 0 : (Math.random() < 0.5 ? -1 : 1) * (24 + Math.random() * 26), go = c.querySelector('.go');
+                const ms = Math.abs(to - s.dx) * 32;
+                face(c, to > s.dx ? 1 : -1);
+                c.classList.add('walking');
+                go.animate([{ transform: `translateX(${s.dx * unit}px)` }, { transform: `translateX(${to * unit}px)` }], { duration: ms, easing: 'linear' });
+                s.dx = to;
+                go.style.transform = `translateX(calc(${to} * var(--u) * 1px))`;
+                Kit.later(() => { c.classList.remove('walking'); if (!to) face(c, s.dir); }, ms);
+            }, 2300);
+        }
+
+        function openWorld(id) {
+            place = id;
+            Kit.store.set('safari-place', id);
+            Kit.show(world, { back: false });
+            Kit.tint(PLACES[id].tint);
+            const p = PLACES[id];
+            view.style.setProperty('--ground', p.ground);
+            $('#gate').hidden = true;
+            shown = 0;
+            land.style.setProperty('--water', id === 'farm' ? '#73C6F0' : id === 'wild' ? '#5DBBE4' : '#53C5CC');
+            land.innerHTML = `<svg viewBox="0 0 1600 900" aria-hidden="true">${p.paint()}</svg>` + p.front.map(([z, art]) => `<svg class="prop" style="z-index:${z}" viewBox="0 0 1600 900" aria-hidden="true">${art}</svg>`).join('');
+            fit();
+            renderAlbum();
+            const n = met[id];
+            for (let i = 0; i < n; i++) addCritter(i);
+            stroll();
+            if (full(id)) { view.scrollLeft = (1600 * unit - innerWidth) / 2; say(...p.name); return; }
+            lookAt(n);
+            say(n ? 'Welcome back! Tap the new friend!' : 'Tap the animal!', n ? `Te revoilà${NBSP}! Touche le nouvel ami${NBSP}!` : `Touche l'animal${NBSP}!`);
+            Kit.later(() => arrive(n), 500);
+        }
+        window.addEventListener('resize', () => { if (!world.hidden) fit(); });
 
         // ---------------- 🎧 WHO SAYS THAT? ----------------
         const QUIZ = [{ n: 2, pool: ['farm'] }, { n: 3, pool: ['farm'] }, { n: 3, pool: ['farm', 'wild'] }, { n: 4, pool: ['farm', 'wild'] }, { n: 4, pool: ['farm', 'wild', 'far'] }];
@@ -267,7 +598,11 @@
         Kit.onLang(() => {
             if (!quiz.hidden) renderQuizHud();
             if (isQuiz) document.title = T('Guess the Animal', 'Qui fait ce bruit ?');
-            if (!world.hidden) renderAllWorlds();
+            if (!world.hidden) {
+                renderAlbum();
+                land.querySelectorAll('.critter').forEach(c => { const n = nameOf(WORLDS[place].animals[c.dataset.i]); c.setAttribute('aria-label', n); c.querySelector('.tag').textContent = n; });
+                if (!$('#gate').hidden) $('#gate text').textContent = T(...PLACES[$('#gate').dataset.next].name);
+            }
             if (!quiz.hidden) $('#choices').querySelectorAll('.animal').forEach(b => {
                 const a = $('#choices')._choices.find(x => x.file === b.dataset.file);
                 b.querySelector('.name').textContent = nameOf(a);
@@ -275,7 +610,7 @@
             });
         });
         if (isQuiz) openQuiz();
-        else openWorlds();
+        else openWorld(place);
     }());
     </script>
 </body>
