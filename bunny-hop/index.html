@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261210">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261224">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261210"></script>
+    <script src="/assets/js/kit.js?v=20261224"></script>
     <style>
         :root { --tint: #D8F3C4; }
         .hop-row { display: flex; gap: 10px; align-items: flex-end; font-size: clamp(2.4rem, 9vw, 3.6rem); }
@@ -71,6 +71,8 @@
         }
         @keyframes banner { 0% { transform: translateY(10px); opacity: 0; } 15%, 80% { transform: none; opacity: 1; } 100% { opacity: 0; } }
         @media (prefers-reduced-motion: reduce) { .hop-row .bun { animation: none; } }
+        /* Phone held sideways: use the width, not the height. */
+        @media (orientation: landscape) and (max-height: 520px) { .hearts { font-size: 1.25rem; padding: 6px 10px; } }
     </style>
 </head>
 <body>
@@ -144,6 +146,7 @@
         // ---------- Sizes ----------
         let W = 0, H = 0, DPR = 1, S = 1, GY = 0, BX = 0;
         function resize() {
+            const oldS = S, oldBX = BX, live = W > 0;
             DPR = Math.min(2, window.devicePixelRatio || 1);
             W = board.clientWidth; H = board.clientHeight;
             cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
@@ -155,6 +158,13 @@
             S = Math.max(0.62, Math.min(1.2, H / 560, W / 460));
             GY = H - Math.max(84, H * 0.2);
             BX = Math.max(74, Math.min(W * 0.2, 220));
+            // The phone was turned mid-run: everything keeps its place, speed and score at the new size.
+            const k = S / oldS;
+            if (live && (k !== 1 || BX !== oldBX)) {
+                dist *= k; speed *= k; gap *= k; bunny.y *= k; bunny.vy *= k;
+                [obstacles, carrots, knocked].forEach(list => list.forEach(o => { o.x = BX + (o.x - oldBX) * k; }));
+            }
+            if (paused) draw();
         }
 
         // ---------- State ----------
@@ -219,8 +229,7 @@
             renderHearts(true);
             Kit.tone(240, { to: 150, dur: 0.28, vol: 0.1, type: 'sine' });
             sparks((o.x + BX) / 2, GY - bunny.y - 30 * S, ['#FFD23F', '#FFFFFF', '#FF9F1C'], 5, 240);
-            if (hearts <= 0) finish();
-            else say('Oops! Keep hopping!', `Oups${NBSP}! Continue${NBSP}!`);
+            if (hearts > 0) say('Oops! Keep hopping!', `Oups${NBSP}! Continue${NBSP}!`);
         }
 
         // ---------- Loop ----------
@@ -295,6 +304,7 @@
                 Kit.sfx.sparkle();
                 nextMile += 100;
             }
+            if (hearts <= 0) finish();
         }
 
         // ---------- Drawing ----------
@@ -597,13 +607,22 @@
         }
 
         // ---------- Pause ----------
+        // Saved on every way out (pause, home, closing the tab), not only at the end of a run.
+        let bestBefore = 0;
+        function saveBest() { if (score > getBest(mode)) Kit.store.set(bestKey(mode), score); }
+        window.addEventListener('pagehide', () => { if (running) saveBest(); });
         function pause() {
             if (!running || paused) return;
             paused = true;
+            saveBest();
+            lastCard = pauseCard;
             cancelAnimationFrame(raf);
             release();
             Kit.hush();
             $('#pause').hidden = true;
+            pauseCard();
+        }
+        function pauseCard() {
             $('#results-slot').innerHTML = `<div class="results" role="dialog" aria-label="${T('Paused', 'Pause')}">
                 <h2>${T('Paused', 'Pause')}</h2>
                 <div class="big">🥕 ${score}</div>
@@ -627,7 +646,7 @@
 
         // ---------- Rounds ----------
         function startRound(m) {
-            mode = m; cfg = MODES[m];
+            mode = m; cfg = MODES[m]; bestBefore = getBest(m);
             Kit.show(play, { back: false });
             resize();
             calm = Kit.reduceMotion();
@@ -658,11 +677,13 @@
             running = false; ending = true;
             $('#pause').hidden = true;
             Kit.sfx.fanfare();
-            const best = getBest(mode), isBest = score > best;
-            if (isBest) Kit.store.set(bestKey(mode), score);
+            const best = bestBefore, isBest = score > best;
+            saveBest();
             Kit.later(() => showResults(isBest, Math.max(best, score)), 900);
         }
-        function showResults(isBest, best) {
+        let lastCard = null;
+        function showResults(isBest, best, quiet) {
+            lastCard = () => showResults(isBest, best, true);
             $('#results-slot').innerHTML = `<div class="results" role="dialog" aria-label="${T('Results', 'Résultats')}">
                 <h2>${T('Great hopping!', `Bien sauté${NBSP}!`)}</h2>
                 <div class="big">🥕 ${score}</div>
@@ -671,6 +692,7 @@
                     <button type="button" id="again" style="--c:var(--orange);--cd:var(--orange-d)">${T('Play again', 'Rejouer')}</button>
                 </div></div>`;
             $('#again').addEventListener('click', () => startRound(mode));
+            if (quiet) return;
             if (isBest) { Kit.confetti(); say(`New best score! ${score}!`, `Nouveau record${NBSP}! ${score}${NBSP}!`); }
             else say(`You got ${score}!`, `Tu as ${score}${NBSP}!`);
             $('#again').focus();
@@ -696,7 +718,7 @@
         $('#pause').addEventListener('click', pause);
         // Looking away (another tab or app) pauses the run, so nothing is lost.
         document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else last = performance.now(); });
-        Kit.onLang(() => { document.title = T(...titlePair); if (!play.hidden) $('#best').textContent = T(`Best: ${getBest(mode)}`, `Record${NBSP}: ${getBest(mode)}`); });
+        Kit.onLang(() => { document.title = T(...titlePair); if (!play.hidden && $('#results-slot').innerHTML && lastCard) lastCard(); if (!play.hidden) $('#best').textContent = T(`Best: ${getBest(mode)}`, `Record${NBSP}: ${getBest(mode)}`); });
         startRound(modeParam);
     }());
     </script>

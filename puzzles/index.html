@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261210">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261224">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261210"></script>
+    <script src="/assets/js/kit.js?v=20261224"></script>
     <style>
         :root { --tint: #DCF6EE; --size: 110px; }
         .play-area { margin-block: auto; width: 100%; max-width: 1280px; display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; }
@@ -24,7 +24,7 @@
         }
         .board { background: #fff; box-shadow: 0 10px 0 color-mix(in srgb, var(--accent, #3FC9C0) 45%, #fff); }
         .tray { background: color-mix(in srgb, var(--accent, #3FC9C0) 16%, #fff); box-shadow: inset 0 0 0 4px rgba(255,255,255,0.8); min-height: calc(var(--size) + 32px); }
-        .slot { width: var(--size); height: var(--size); border-radius: 26px; background: #F5F1FA; display: grid; place-items: center; position: relative; }
+        .slot { width: var(--size); height: var(--size); border-radius: min(26px, calc(var(--size) * 0.22)); background: #F5F1FA; display: grid; place-items: center; position: relative; }
         .slot .ghost { width: 82%; height: 82%; opacity: 0.22; filter: grayscale(1) brightness(0.4); display: grid; place-items: center; font-size: calc(var(--size) * 0.62); line-height: 1; }
         .slot .ghost svg { width: 100%; height: 100%; }
         .slot.hover { box-shadow: inset 0 0 0 5px var(--accent, #3FC9C0); }
@@ -33,7 +33,7 @@
         .piece {
             width: var(--size);
             height: var(--size);
-            border-radius: 26px;
+            border-radius: min(26px, calc(var(--size) * 0.22));
             display: grid;
             place-items: center;
             background: #fff;
@@ -54,13 +54,15 @@
         .pic-board::before { content: ''; position: absolute; inset: 16px; border-radius: 20px; background: var(--pic) center / 100% 100% no-repeat; opacity: 0.16; }
         .pic-board .slot { background: transparent; border: 3px dashed rgba(61,53,81,0.18); z-index: 1; }
         .tile { background-image: var(--pic); background-size: var(--bw) var(--bh); background-position: var(--bx) var(--by); font-size: 0; border: 4px solid #fff; }
-        .slot .tile.placed { border-radius: 22px; border: 0; background: var(--pic) var(--bx) var(--by) / var(--bw) var(--bh) no-repeat; }
+        .slot .tile.placed { border-radius: min(22px, calc(var(--size) * 0.18)); border: 0; background: var(--pic) var(--bx) var(--by) / var(--bw) var(--bh) no-repeat; }
         .tray:empty { display: none; }
         /* Finished picture: a waving poster drawn on a canvas over the board (Kit.wave). */
         .pic-board .poster { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); z-index: 3; pointer-events: none; animation: kit-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
         .pic-board.poster-on .slot, .pic-board.poster-on::before { visibility: hidden; }
         .done-row { display: flex; flex-direction: column; align-items: center; gap: 10px; }
         @media (max-width: 640px) { .board, .tray { gap: 8px; padding: 10px; border-radius: 24px; } }
+        /* Phone held sideways: use the width, not the height. */
+        @media (orientation: landscape) and (max-height: 520px) { .board, .tray { gap: 8px; padding: 10px; border-radius: 22px; } .play-area { flex-wrap: nowrap; } }
     </style>
 </head>
 <body>
@@ -207,11 +209,11 @@
         }
         function sizeFor(count, cols) {
             const rows = Math.ceil(count / cols);
-            const wide = innerWidth > 820;
+            const wide = innerWidth > 820 || innerWidth > innerHeight * 1.15, short = innerHeight <= 520;
             // Use as much of the screen as we can: big pieces are easier for little hands.
             const w = wide ? (Math.min(innerWidth, 1280) - 150) / (cols * 2) : (innerWidth - 60) / cols;
-            const h = wide ? (innerHeight - 200) / rows : (innerHeight - 250) / (rows * 2);
-            return Math.max(56, Math.floor(Math.min(innerWidth < 600 ? 170 : 260, w - 12, h - 12)));
+            const h = wide ? (innerHeight - (short ? 132 : 200)) / rows : (innerHeight - 250) / (rows * 2);
+            return Math.max(short ? 48 : 56, Math.floor(Math.min(innerWidth < 600 ? 170 : 260, w - 12, h - 12)));
         }
 
         // ---------------- ⭐ SHAPE PUZZLES ----------------
@@ -414,10 +416,25 @@
         $('#shapes-level').addEventListener('click', () => { sfx.pop(); openPick(); });
         window.addEventListener('resize', () => {
             if (drag) endDrag(null);
-            if (!shapes.hidden && !placed) loadShape(step);
-            if (!pictures.hidden && !picPlaced) loadPicture();
+            // Before the first piece is placed: start the puzzle again at the new size. After that: only resize it.
+            if (!shapes.hidden) {
+                if (!placed) loadShape(step);
+                else { const count = LEVEL_PIECES[STEPS[step].level]; document.documentElement.style.setProperty('--size', sizeFor(count, count === 4 ? 2 : Math.min(count, 3)) + 'px'); }
+            }
+            if (!pictures.hidden) {
+                if (!picPlaced) loadPicture();
+                else {
+                    const [cols, rows] = PIC_LEVELS[picLevel], size = sizeFor(cols * rows, cols);
+                    document.documentElement.style.setProperty('--size', size + 'px');
+                    document.querySelectorAll('#pictures .tile').forEach(t => {
+                        const i = Number(t.dataset.id), put = (k, v) => t.style.setProperty(k, v + 'px');
+                        put('--bw', cols * (size + 12) - 12); put('--bh', rows * (size + 12) - 12);
+                        put('--bx', -(i % cols) * (size + 12)); put('--by', -Math.floor(i / cols) * (size + 12));
+                    });
+                }
+            }
         });
-        Kit.onLang(() => { document.title = T(...titlePair); if (!shapes.hidden) renderShapeHud(); if (!pick.hidden) openPick(); });
+        Kit.onLang(() => { document.title = T(...titlePair); if (!shapes.hidden) renderShapeHud(); if (!pictures.hidden) renderPicHud(); if (!pick.hidden) openPick(); });
         if (isPic) openPictures();
         else openShapes(resumeStep());
     }());

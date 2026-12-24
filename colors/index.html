@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261210">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261224">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261210"></script>
+    <script src="/assets/js/kit.js?v=20261224"></script>
     <style>
         :root { --tint: #FFF1D6; }
         .jelly { position: relative; border: 0; padding: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: kit-rise 0.4s backwards; }
@@ -94,6 +94,27 @@
             .palette { grid-template-columns: repeat(6, 1fr); justify-items: center; }
             .swatch { width: 48px; height: 48px; border-width: 4px; }
             .jelly-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        /* Phone held sideways: use the width, not the height. */
+        @media (orientation: landscape) and (max-height: 520px) {
+            .find-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-block: auto; padding-top: 0; }
+            .find-grid .jelly svg { max-width: min(100%, 48vh); }
+            #mix { display: grid; row-gap: 4px; min-height: 100vh; min-height: 100dvh; grid-template: "bowl paints" auto "bowl title" auto "name recipes" 1fr / auto minmax(0, 1fr); align-items: center; justify-items: center; column-gap: 24px; }
+            .bowl-wrap { grid-area: bowl; width: 225px; margin-top: 44px; }
+            .mix-name { grid-area: name; margin: 0; align-self: start; font-size: 1.7rem; }
+            .paints { grid-area: paints; }
+            #recipes-title { grid-area: title; }
+            .recipes { grid-area: recipes; align-self: start; gap: 6px; }
+            .recipe { padding: 3px 9px; font-size: 0.9rem; }
+            .recipe i { width: 20px; height: 20px; line-height: 20px; }
+            #paint { flex-direction: row; justify-content: center; align-items: center; height: 100vh; height: 100dvh; }
+            .paint-wrap { flex: 1; min-width: 0; max-width: 700px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+            .picture { padding: 8px; }
+            .picture svg { height: calc(100vh - 92px); height: calc(100dvh - 92px); }
+            .palette { grid-template-columns: repeat(2, 48px); gap: 7px; }
+            .swatch { width: 44px; height: 44px; border-width: 4px; }
+            .paint-tools { flex-direction: column; width: 124px; }
+            .paint-tools .kit-btn { padding: 10px 8px; font-size: 1rem; }
         }
     </style>
 </head>
@@ -314,8 +335,9 @@
                 return `<div class="recipe${k === newKey ? ' new' : ''}"><i style="--c:${a.hex}"></i>+<i style="--c:${b.hex}"></i>=${known ? `<i style="--c:${res.hex}"></i>` : '<i class="unknown">?</i>'}</div>`;
             }).join('');
         }
+        let mixed = null;
         function emptyBowl() {
-            picks = [];
+            picks = []; mixed = null;
             $('#liquid').style.setProperty('--level', '0%');
             $('#swirl').classList.remove('on');
             $('#result').className = 'result';
@@ -366,11 +388,13 @@
                 else mixColors();
             });
         });
+        const DARK = { red: ['#9C2A2F', '#6E1A1E'], yellow: ['#A08520', '#6F5C12'], blue: ['#1F4F8C', '#143660'] };
+        const darker = c => DARK[c.id] ? { ...c, name: `Dark ${c.name.toLowerCase()}`, fr: `${c.fr} foncé`, hex: DARK[c.id][0], dark: DARK[c.id][1], label: DARK[c.id][1] } : byId('brown');
         function mixColors() {
             const [a, b] = picks;
             const recipe = RECIPES.find(r => key(...r.mix) === key(a.id, b.id));
-            // Same + same stays the same; any other pair that is not a recipe makes a muddy brown.
-            const result = a.id === b.id ? a : recipe ? byId(recipe.result) : byId('brown');
+            // Same + same stays the same; black with a colour makes it darker.
+            const result = a.id === b.id ? a : recipe ? byId(recipe.result) : darker(a.id === 'black' ? b : a);
             const k = key(a.id, b.id);
             const isNew = recipe && !found.has(k);
             const swirl = $('#swirl');
@@ -389,6 +413,7 @@
                 tintFor(result);
                 Kit.burstFrom($('#bowl-wrap'), [result.hex, '#fff', '#FFD54A'], 40);
                 $('#mix-name').style.setProperty('--cd', result.label || result.dark);
+                mixed = result;
                 $('#mix-name').textContent = nameOf(result);
                 if (a.id === b.id) say(`${a.name} and ${b.name.toLowerCase()} stay ${a.name.toLowerCase()}!`, `${a.fr} et ${b.fr.toLowerCase()}, ça reste ${a.fr.toLowerCase()}${NBSP}!`);
                 else say(`${a.name} and ${b.name.toLowerCase()} make ${result.name.toLowerCase()}!`, `${a.fr} et ${b.fr.toLowerCase()}, ça fait ${result.fr.toLowerCase()}${NBSP}!`);
@@ -555,7 +580,11 @@
             document.title = T(...titlePair);
             if (!explore.hidden) $('#explore-grid').innerHTML = MEET.map((c, i) => jellyButton(c, i, { name: true, hint: true })).join('');
             if (!find.hidden) renderFind();
-            if (!mix.hidden) renderRecipes();
+            if (!mix.hidden) {
+                renderRecipes();
+                document.querySelectorAll('#paints .paint').forEach(b => { const n = nameOf(byId(b.dataset.id)); b.setAttribute('aria-label', n); b.querySelector('.jelly-name').textContent = n; });
+                if (mixed) $('#mix-name').textContent = nameOf(mixed);
+            }
             if (!paint.hidden) renderPalette();
         });
         if (modeParam === 'mix') openMix();

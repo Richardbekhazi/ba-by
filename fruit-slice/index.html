@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261210">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261224">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261210"></script>
+    <script src="/assets/js/kit.js?v=20261224"></script>
     <style>
         :root { --tint: #FFE3C8; }
         .fruit-row { display: flex; gap: 6px; font-size: clamp(2.4rem, 9vw, 3.6rem); }
@@ -309,9 +309,9 @@
         }
         function endCombo() {
             if (swipeHits >= 3) {
-                const bonus = swipeHits;
+                const bonus = swipeHits * (power.double > 0 ? 2 : 1);
                 popups.push({ text: T(`${swipeHits} fruit combo! +${bonus}`, `Combo ${swipeHits} fruits${NBSP}! +${bonus}`), x: Math.min(W - 160, Math.max(160, swipeX)), y: swipeY - R * 1.6, life: 1.4, color: '#FFD54A', size: 1.35 });
-                score += power.double > 0 ? bonus * 2 : bonus;
+                score += bonus;
                 renderScore(true);
                 [0, 4, 7, 12].forEach((n, i) => Kit.tone(Kit.note(n + swipeHits), { at: i * 0.06, dur: 0.18, vol: 0.09 }));
             }
@@ -560,6 +560,7 @@
         }
         function finish() {
             if (ending) return;
+            clearTimeout(swipeTimer); endCombo(); // a last-moment combo still counts
             running = false; ending = true;
             timeLeft = 0; renderTimer();
             for (const k in power) { power[k] = 0; board.classList.remove(k); }
@@ -571,7 +572,9 @@
             if (isBest) Kit.store.set(bestKey(mode), score);
             Kit.later(() => showResults(isBest, Math.max(best, score)), 1500);
         }
-        function showResults(isBest, best) {
+        let lastCard = null;
+        function showResults(isBest, best, quiet) {
+            lastCard = () => showResults(isBest, best, true);
             items = [];
             $('#results-slot').innerHTML = `<div class="results" role="dialog" aria-label="${T('Results', 'Résultats')}">
                 <h2>${T('Great slicing!', `Bien coupé${NBSP}!`)}</h2>
@@ -581,6 +584,7 @@
                     <button type="button" id="again" style="--c:var(--orange);--cd:var(--orange-d)">${T('Play again', 'Rejouer')}</button>
                 </div></div>`;
             $('#again').addEventListener('click', () => startRound(mode));
+            if (quiet) return;
             if (isBest) { Kit.confetti(); say(`New best score! ${score}!`, `Nouveau record${NBSP}! ${score}${NBSP}!`); }
             else say(`You got ${score}!`, `Tu as ${score}${NBSP}!`);
             $('#again').focus();
@@ -590,7 +594,7 @@
         window.addEventListener('resize', () => { if (!play.hidden) resize(); });
         // Pause the clock while the tab is hidden.
         document.addEventListener('visibilitychange', () => { last = performance.now(); });
-        Kit.onLang(() => { document.title = T(...titlePair); if (!play.hidden) $('#best').textContent = T(`Best: ${getBest(mode)}`, `Record${NBSP}: ${getBest(mode)}`); });
+        Kit.onLang(() => { document.title = T(...titlePair); if (!play.hidden && $('#results-slot').innerHTML && lastCard) lastCard(); if (!play.hidden) $('#best').textContent = T(`Best: ${getBest(mode)}`, `Record${NBSP}: ${getBest(mode)}`); });
         startRound(modeParam);
     })();
     </script>

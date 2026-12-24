@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261210">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261224">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261210"></script>
+    <script src="/assets/js/kit.js?v=20261224"></script>
     <style>
         :root { --tint: #E2F1FF; }
         .flags { width: 100%; max-width: 1080px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; padding-bottom: 24px; }
@@ -76,6 +76,8 @@
         @media (min-width: 1000px) { .map-hint { display: none; } }
         @media (max-width: 560px) { .flags { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
         @media (prefers-reduced-motion: reduce) { .big-card, .big-card .flag, .card.playing { animation: none; } }
+        /* Phone held sideways: use the width, not the height. */
+        @media (orientation: landscape) and (max-height: 520px) { #start .kit-title { font-size: 1.7rem; } #start .kit-sub { display: none; } }
     </style>
 </head>
 <body>
@@ -150,7 +152,7 @@
             return R(0, 0, 60, 40, '#fff') +
                 `<g transform="rotate(33.7 30 20)"><path d="M20 20 A10 10 0 0 1 40 20 Z" fill="#CD2E3A"/><path d="M20 20 A10 10 0 0 0 40 20 Z" fill="#0047A0"/>` +
                 C(25, 20, 5, '#CD2E3A') + C(35, 20, 5, '#0047A0') + '</g>' +
-                bar(14, 9, -56.3, [1, 1, 1]) + bar(46, 31, -56.3, [0, 0, 0]) + bar(46, 9, 56.3, [1, 0, 1]) + bar(14, 31, 56.3, [0, 1, 0]);
+                bar(14, 9, -56.3, [1, 1, 1]) + bar(46, 31, -56.3, [0, 0, 0]) + bar(46, 9, 56.3, [0, 1, 0]) + bar(14, 31, 56.3, [1, 0, 1]);
         }
         const SVG = {
             ca: R(0, 0, 60, 40, '#fff') + R(0, 0, 15, 40, '#D52B1E') + R(45, 0, 15, 40, '#D52B1E') + `<path d="${MAPLE}" fill="#D52B1E" transform="translate(18 7.5) scale(0.24)"/>`,
@@ -384,12 +386,13 @@
             const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
             return polys.map(p => p.map(ringPath).join('')).join('');
         }
+        let topo = null; // kept, so changing language never downloads it again
         async function buildMap() {
             if (mapState === 'loading' || mapState === 'ready') return;
             mapState = 'loading';
             try {
                 if (!window.topojson) await loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js');
-                const topo = await (await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json')).json();
+                topo = topo || await (await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json')).json();
                 const world = window.topojson.feature(topo, topo.objects.countries);
                 const byIso = {};
                 COUNTRIES.forEach((c, i) => { byIso[GEO[c.id][0]] = { c, color: MAP_COLORS[i % MAP_COLORS.length] }; });
@@ -429,7 +432,7 @@
                 centerMap();
             } catch (err) {
                 mapState = 'failed';
-                $('#map-wrap').innerHTML = `<div class="map-msg">${T('The map could not load. Check the internet and try again.', 'La carte n’a pas pu se charger. Vérifie Internet et réessaie.')}</div>`;
+                $('#map-wrap').innerHTML = `<div class="map-msg">${T('The map could not load. Check the internet and try again.', 'La carte n’a pas pu se charger. Vérifie Internet et réessaie.')}<br><button type="button" class="kit-btn small" id="map-retry" style="margin-top:14px">${T('Try again', 'Réessayer')}</button></div>`;
             }
         }
         // Small screens: start the map centred on the Atlantic so the Americas, Europe and Africa all show.
@@ -439,6 +442,7 @@
             wrap.scrollLeft = Math.max(0, map.getBoundingClientRect().width * (160 / 360) - wrap.clientWidth / 2);
         }
         $('#map-wrap').addEventListener('click', e => {
+            if (e.target.closest('#map-retry')) { mapState = 'none'; $('#map-wrap').innerHTML = `<div class="map-msg">${T('Loading the map…', 'Chargement de la carte…')}</div>`; buildMap(); return; }
             const n = e.target.closest('[data-c]');
             if (!n) return;
             const c = COUNTRIES.find(x => x.id === n.dataset.c);
@@ -475,7 +479,7 @@
         }
         Kit.onLang(() => {
             if (isMap) document.title = T('World Map', 'Carte du monde');
-            render(); if (current) showBig(current); if (mapState === 'ready') { mapState = 'none'; buildMap(); }
+            render(); if (current) showBig(current); if (mapState === 'ready' || mapState === 'failed') { const x = $('#map-wrap').scrollLeft; mapState = 'none'; buildMap().then(() => { if (x) $('#map-wrap').scrollLeft = x; }); }
         });
         render();
         const startView = isMap ? 'map' : (modeParam === 'flags' ? 'flags' : (Kit.store.get('flags-view') === 'map' ? 'map' : 'flags'));

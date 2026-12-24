@@ -63,6 +63,8 @@
         .home-btn { left: max(14px, env(safe-area-inset-left)); }
         .back-btn { left: calc(max(14px, env(safe-area-inset-left)) + 62px); }
         .back-btn[hidden] { display: none; }
+        .sound-btn { left: calc(max(14px, env(safe-area-inset-left)) + 124px); padding: 0; font-size: 24px; }
+        .back-btn[hidden] ~ .sound-btn, .sound-btn:has(+ .back-btn[hidden]) { left: calc(max(14px, env(safe-area-inset-left)) + 62px); }
 
         /* 📄 MENU SCREENS (over the live world) */
         .screen {
@@ -524,6 +526,7 @@
     <canvas id="game" aria-label="Game" data-fr-aria-label="Jeu"></canvas>
 
     <a href="/" class="round-btn home-btn" aria-label="Back to games" title="Back to games" data-fr-aria-label="Retour aux jeux" data-fr-title="Retour aux jeux"><svg class="nav-icon" width="42" height="42" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="23" fill="#FF7A45"/><path d="M2 26 A22 22 0 0 0 46 26 A23 20 0 0 1 2 26 Z" fill="#E85A28" opacity="0.55"/><path d="M24 12.5 L35.5 22 V33.5 a2.5 2.5 0 0 1 -2.5 2.5 H28 V29 a4 4 0 0 0 -8 0 V36 H15 a2.5 2.5 0 0 1 -2.5 -2.5 V22 Z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></a>
+    <button type="button" class="round-btn sound-btn" id="sound-btn"></button>
     <button type="button" class="round-btn back-btn" id="back-btn" hidden aria-label="Back" title="Back" data-fr-aria-label="Retour" data-fr-title="Retour"><svg class="nav-icon" width="42" height="42" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="23" fill="#3D9BF0"/><path d="M2 26 A22 22 0 0 0 46 26 A23 20 0 0 1 2 26 Z" fill="#2177C9" opacity="0.55"/><path d="M25 14 L15 24 L25 34 M16 24 H34" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
     <!-- START -->
@@ -671,15 +674,32 @@
             c.arcTo(x, y, x + w, y, r);
             c.closePath();
         }
-        const speak = (en, fr, rate = 1) => lang.speak(en, fr, { pitch: 1.25, rate });
+        const speak = (en, fr, rate = 1) => !muted && lang.speak(en, fr, { pitch: 1.25, rate });
         const NUMBER_WORDS = {
             en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
             fr: ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix']
         };
 
         // ================= SOUND =================
+        // One sound switch for the whole site (same setting as the other games).
+        let muted = false;
+        try { muted = localStorage.getItem('baby-muted') === '1'; } catch (e) { /* sound stays on */ }
+        const soundBtn = document.getElementById('sound-btn');
+        function paintSound() {
+            soundBtn.textContent = muted ? '🔇' : '🔊';
+            soundBtn.setAttribute('aria-label', muted ? lang.t('Turn sound on', 'Activer le son') : lang.t('Turn sound off', 'Couper le son'));
+        }
+        soundBtn.addEventListener('click', () => {
+            muted = !muted;
+            try { localStorage.setItem('baby-muted', muted ? '1' : '0'); } catch (e) { /* not saved */ }
+            if (muted) { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+            paintSound();
+        });
+        lang.onChange(paintSound);
+        paintSound();
         let audioCtx = null;
         function tone(freq, { at = 0, dur = 0.2, vol = 0.16, type = 'sine', to = null } = {}) {
+            if (muted) return;
             try {
                 audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
                 if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -1020,7 +1040,7 @@
         }
 
         function platformUnder(x) {
-            return game.platforms.find(p => x + CAT_R * 0.6 > p.x && x - CAT_R * 0.6 < p.x + p.w);
+            return game.platforms.find(p => x + CAT_R > p.x && x - CAT_R * 0.6 < p.x + p.w);
         }
 
         function stepCat(dt) {
@@ -1056,7 +1076,7 @@
             const wasGround = cat.onGround;
             cat.onGround = false;
             const p = platformUnder(cat.x);
-            if (p && cat.vy >= 0 && prevY <= p.top + 1 && cat.y >= p.top) {
+            if (p && cat.vy >= 0 && prevY <= p.top + 6 && cat.y >= p.top) {
                 cat.y = p.top;
                 if (p.spring && Math.abs(cat.x - (p.x + p.w / 2)) < 34) {
                     cat.vy = -17.5 * (game.world.id === 'space' ? 0.85 : 1);
@@ -1091,8 +1111,9 @@
                     game.caught++;
                     puff(f.x, f.y, 8, '#FFD84D');
                     if (game.mode === 'play') {
+                        if (game.endless && game.caught > store.get('jump-endless-best', 0)) store.set('jump-endless-best', game.caught);
                         sfx.fish(game.caught);
-                        if (game.caught <= 10) {
+                        if (game.caught <= 10 && !muted) {
                             lang.speak(NUMBER_WORDS.en[game.caught], NUMBER_WORDS.fr[game.caught], { pitch: 1.3, rate: 1.15 });
                         }
                         updateHud(true);
@@ -1495,7 +1516,7 @@
         let screen = 'start';
 
         function updateHud(bump) {
-            els.fishCount.textContent = game.endless ? `🐟 ${game.caught}` : `🐟 ${game.caught} / ${game.totalFish}`;
+            els.fishCount.textContent = game.endless ? `🐟 ${game.caught} · 🏆 ${store.get('jump-endless-best', 0)}` : `🐟 ${game.caught} / ${game.totalFish}`;
             if (bump) {
                 els.fishCount.classList.remove('bump');
                 void els.fishCount.offsetWidth;
@@ -1578,14 +1599,24 @@
             stars[game.level] = Math.max(before, earned);
             store.set('jump-stars', stars);
             const newFriends = FRIENDS.filter(f => !oldSkins.includes(f.old) && f.cost > totalStars() - (stars[game.level] - before) && f.cost <= totalStars());
-            setTimeout(() => showResult(earned, nextWasLocked, newFriends), 1500);
+            countdownTimers.push(setTimeout(() => showResult(earned, nextWasLocked, newFriends), 1500));
         }
 
+        let resultInfo = null;
         function showResult(earned, unlockedNext, newFriends) {
+            resultInfo = [unlockedNext, newFriends];
             els.hud.hidden = true;
             els.result.hidden = false;
             const resultStars = document.getElementById('result-stars');
             resultStars.innerHTML = [0, 1, 2].map(i => `<span class="${i < earned ? '' : 'off'}">⭐</span>`).join('');
+            renderResultText();
+            drawBadge(document.getElementById('result-art'), currentFriend(), 'happy');
+            speak(`You found the kitten! ${game.caught} fish!`, `Tu as trouvé le chaton${NBSP}! ${game.caught} ${game.caught < 2 ? 'poisson' : 'poissons'}${NBSP}!`);
+            document.getElementById('next-btn').focus({ preventScroll: true });
+        }
+        // Text only, so changing the language redraws it without replaying the party.
+        function renderResultText() {
+            const [unlockedNext, newFriends] = resultInfo;
             document.getElementById('result-title').textContent = lang.t('You found the kitten!', `Tu as trouvé le chaton${NBSP}!`);
             document.getElementById('result-fish').textContent = `🐟 ${game.caught} / ${game.totalFish}`;
             let note = '';
@@ -1598,9 +1629,6 @@
             const nextBtn = document.getElementById('next-btn');
             nextBtn.hidden = game.level + 1 >= LEVEL_COUNT;
             nextBtn.textContent = lang.t('Next ▶', 'Suivant ▶');
-            drawBadge(document.getElementById('result-art'), currentFriend(), 'happy');
-            speak(`You found the kitten! ${game.caught} fish!`, `Tu as trouvé le chaton${NBSP}! ${game.caught} poissons${NBSP}!`);
-            nextBtn.focus({ preventScroll: true });
         }
 
         // ================= MENUS =================
@@ -1757,14 +1785,13 @@
             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             if (screen === 'play' && !game.endless) showScreen('map');
             else if (screen === 'play' && game.endless) {
-                const best = store.get('jump-endless-best', 0);
-                if (game.caught > best) store.set('jump-endless-best', game.caught);
                 showScreen('start');
             } else showScreen('start');
         });
 
         lang.mountToggle();
         lang.onChange(() => {
+            if (!els.result.hidden && resultInfo) renderResultText();
             if (screen === 'map') renderMap();
             if (screen === 'friends') renderFriends();
         });

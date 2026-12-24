@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261210">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261224">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261210"></script>
+    <script src="/assets/js/kit.js?v=20261224"></script>
     <style>
         :root { --tint: #FFF0D9; }
         .inst-grid { width: 100%; max-width: 980px; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; }
@@ -161,11 +161,11 @@
             ['Piano', 'Piano', '🎹', '#E1F5FE', 'piano'], ['Drums', 'Tambour', '🥁', '#FCE4EC', 'drum'], ['Bell', 'Cloche', '🔔', '#FFF9C4', 'bell'],
             ['Guitar', 'Guitare', '🎸', '#E8F5E9', 'guitar'], ['Trumpet', 'Trompette', '🎺', '#FFF3E0', 'trumpet'], ['Violin', 'Violon', '🎻', '#F3E5F5', 'violin'],
             ['Xylophone', 'Xylophone', XYLO_SVG, '#E0F2F1', 'xylophone'], ['Saxophone', 'Saxophone', '🎷', '#FFFDE7', 'saxophone'], ['Harp', 'Harpe', 'icons/harp.png', '#F3E5F5', 'harp'],
-            ['Flute', 'Flûte', '🪈', '#E0F7FA', 'flute'], ['Cello', 'Violoncelle', '🎻', '#EFEBE9', 'cello'], ['Clarinet', 'Clarinette', 'icons/clarinet.png', '#E0F2F1', 'clarinet'],
-            ['Trombone', 'Trombone', '🎺', '#FFF3E0', 'trombone'], ['Tuba', 'Tuba', '📯', '#FFF9C4', 'tuba'], ['Triangle', 'Triangle', 'icons/triangle.png', '#F1F8E9', 'triangle'],
+            ['Flute', 'Flûte', '🪈', '#E0F7FA', 'flute'], ['Cello', 'Violoncelle', 'icons/cello.svg', '#EFEBE9', 'cello'], ['Clarinet', 'Clarinette', 'icons/clarinet.png', '#E0F2F1', 'clarinet'],
+            ['Trombone', 'Trombone', 'icons/trombone.svg', '#FFF3E0', 'trombone'], ['Tuba', 'Tuba', '📯', '#FFF9C4', 'tuba'], ['Triangle', 'Triangle', 'icons/triangle.png', '#F1F8E9', 'triangle'],
             ['Maracas', 'Maracas', '🪇', '#FFF3E0', 'synth:maracas'], ['Banjo', 'Banjo', '🪕', '#E8F5E9', 'synth:banjo'], ['Accordion', 'Accordéon', '🪗', '#FCE4EC', 'synth:accordion']
         ].map(([name, fr, pic, bg, file]) => ({ name, fr, pic, bg, file }));
-        const picHtml = i => i.pic.endsWith('.png') ? `<img src="${i.pic}" alt="">` : i.pic;
+        const picHtml = i => i.pic.startsWith('icons/') ? `<img src="${i.pic}" alt="">` : i.pic;
         const nameOf = i => T(i.name, i.fr);
 
         const inst = $('#inst'), xylo = $('#xylo-screen'), choir = $('#choir-screen');
@@ -206,6 +206,7 @@
             if (audio) { audio.pause(); audio = null; }
             document.querySelectorAll('.inst.playing').forEach(b => b.classList.remove('playing'));
         }
+        Kit.onMute(v => { if (v) stopInstrument(); });
         $('#inst-grid').addEventListener('click', event => {
             const btn = event.target.closest('.inst');
             if (!btn) return;
@@ -218,7 +219,8 @@
             // Plays once (no endless loop), right after the name.
             const token = playToken;
             Kit.later(() => {
-                if (token !== playToken || Kit.muted) return;
+                if (token !== playToken) return;
+                if (Kit.muted) { btn.classList.remove('playing'); return; }
                 if (item.file.startsWith('synth:')) {
                     const ms = SYNTH_INST[item.file.slice(6)]();
                     notes(btn, 5);
@@ -344,10 +346,13 @@
         });
         // The choir sings "Twinkle Twinkle" together.
         const CHOIR_SONG = [1, 1, 3, 3, 4, 4, 3, -1, 2, 2, 1, 1, 0, 0, 1];
+        let singing = false;
         $('#choir-song').addEventListener('click', () => {
+            if (singing) return; // one song at a time
+            singing = true;
             sfx.pop();
             CHOIR_SONG.forEach((n, k) => Kit.later(() => { if (n >= 0) singNote(n, 0.42); }, 300 + k * 430));
-            Kit.later(() => { sfx.cheer(); Kit.burstFrom($('#choir'), ['#FFD54A', '#FF6B8B', '#4CC26A'], 40); }, 300 + CHOIR_SONG.length * 430);
+            Kit.later(() => { singing = false; sfx.cheer(); Kit.burstFrom($('#choir'), ['#FFD54A', '#FF6B8B', '#4CC26A'], 40); }, 300 + CHOIR_SONG.length * 430);
         });
         function openChoir() { Kit.show(choir, { back: false }); Kit.tint('#E4F6DF'); renderChoir(); say('Tap an animal to hear it sing!', `Touche un animal pour l'entendre chanter${NBSP}!`); }
 

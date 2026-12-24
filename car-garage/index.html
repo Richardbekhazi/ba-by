@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261210">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261224">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261210"></script>
+    <script src="/assets/js/kit.js?v=20261224"></script>
     <style>
         :root { --tint: #FFEBD6; }
         #garage { gap: 12px; }
@@ -309,7 +309,7 @@
             if (driving || tool === 'paint') { hop(); return; }
             const w = e.target.closest && e.target.closest('.wheel');
             if (tool === 'wrench') { if (w) { moveCursor(e); $('#cursor').classList.remove('idle'); tapWheel(w); } else hop(); return; }
-            if (rubbing || !e.isPrimary) return;
+            if (rubbing) return;
             e.preventDefault();
             rubbing = e.pointerId;
             try { $('#stage').setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }

@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261210">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261224">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261210"></script>
+    <script src="/assets/js/kit.js?v=20261224"></script>
     <style>
         :root { --tint: #DDF3FF; }
         #bath { gap: 12px; }
@@ -188,6 +188,8 @@
             });
         }
         function addItem(type, x, y) {
+            // Keep every spot above the tub's edge, where it can be seen and rubbed away.
+            y = Math.min(y, 228); x = Math.max(90, Math.min(310, x));
             const it = { type, x, y, r: type === 'mud' ? 16 + Math.random() * 10 : 8 + Math.random() * 10, shade: Math.random() < 0.5 ? '#8B5E3C' : '#A47148' };
             S().items.push(it);
             if (type === 'mud') it.el = add($('#mud'), 'path', { d: mudPath(x, y, it.r), fill: it.shade });
@@ -265,7 +267,8 @@
                 say(...lines[type]);
             }
             // Gently hand over the next tool, so a toddler can keep rubbing.
-            setTimeout(() => { if (tool === { mud: 'sponge', bubble: 'shower', drop: 'towel' }[type]) setTool(n, false); else renderPrompt(); }, 700);
+            const who = S();
+            setTimeout(() => { if (S() !== who) return; if (tool === { mud: 'sponge', bubble: 'shower', drop: 'towel' }[type]) setTool(n, false); else renderPrompt(); }, 700);
         }
 
         // ---------- Rubbing ----------
@@ -355,7 +358,7 @@
         $('#stage').addEventListener('pointerdown', event => {
             const target = event.target;
             if (target.closest && target.closest('#duck')) { sfx.squeak(); Kit.bounce($('#duck')); return; }
-            if (rubbing !== null || !event.isPrimary) return;
+            if (rubbing !== null) return;
             event.preventDefault();
             rubbing = { id: event.pointerId, moved: 0, x: event.clientX, y: event.clientY };
             try { $('#stage').setPointerCapture(event.pointerId); } catch (e) { /* ignore */ }
@@ -375,7 +378,7 @@
         const stopRub = event => {
             if (!rubbing || (event && event.pointerId !== rubbing.id)) return;
             // A tap (no rubbing) on the pet makes it giggle.
-            if (rubbing.moved < 8 && event && event.target.closest && event.target.closest('#pet') && tool !== 'mud' && performance.now() - giggleAt > 600) {
+            if (rubbing.moved < 8 && event && (document.elementFromPoint(event.clientX, event.clientY) || document.body).closest('#pet') && tool !== 'mud' && performance.now() - giggleAt > 600) {
                 giggleAt = performance.now();
                 Kit.bounce($('#pet'), 'giggle');
                 Kit.tone(660, { to: 880, dur: 0.12, vol: 0.1 }); Kit.tone(880, { at: 0.12, to: 740, dur: 0.12, vol: 0.1 });

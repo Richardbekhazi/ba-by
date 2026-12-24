@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261210">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261224">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261210"></script>
+    <script src="/assets/js/kit.js?v=20261224"></script>
     <style>
         :root { --tint: #E9E2FF; }
         .keys-art { display: flex; gap: 6px; height: 74px; align-items: flex-end; }
@@ -230,6 +230,7 @@
         }
 
         function startRound() {
+            bestBefore = best[song.id] || 0;
             Kit.show(play, { back: false });
             $('#song-name').textContent = T(song.en, song.fr);
             lives = 3; laps = 0; score = 0; safeT = 0; renderHud();
@@ -278,6 +279,7 @@
             }
             // Challenge: the song starts again, a bit faster. Each run earns a star.
             laps++;
+            record();
             if (laps <= 3) {
                 banner('⭐'.repeat(laps), '#FFB627');
                 Kit.sfx.cheer();
@@ -286,6 +288,14 @@
             speed += cfg.grow;
             addLap();
             renderHud();
+        }
+        // Saves the best score and stars as they happen, so leaving mid-song never loses them.
+        let bestBefore = 0;
+        function record() {
+            if (mode === 'easy' || !song) return;
+            if (score > (best[song.id] || 0)) best[song.id] = score;
+            stars[song.id] = Math.max(stars[song.id] || 0, Math.min(3, laps));
+            save();
         }
         // Challenge: a miss costs a heart; the game only ends when all hearts are gone.
         function loseLife(t, lane, y) {
@@ -321,11 +331,8 @@
             missTile = t; missLane = lane; missT = 0;
             Kit.tone(220, { to: 150, dur: 0.5, vol: 0.14, type: 'square' });
             Kit.tone(233, { to: 155, dur: 0.5, vol: 0.08, type: 'square' });
-            const s = Math.min(3, laps);
-            const isBest = score > (best[song.id] || 0);
-            if (isBest) best[song.id] = score;
-            stars[song.id] = Math.max(stars[song.id] || 0, s);
-            save();
+            const isBest = score > bestBefore;
+            record();
             Kit.later(() => showResults(false, isBest), 1300);
         }
 
@@ -492,7 +499,7 @@
                             ctx.fillStyle = '#fff';
                             ctx.font = `${Math.round(Math.min(w, rowH) * 0.2)}px "Fredoka One", system-ui, sans-serif`;
                             ctx.textAlign = 'center';
-                            ctx.fillText(T('TAP', 'TOUCHE'), cx, y + 30);
+                            ctx.fillText(T('TAP', 'TOUCHE'), cx, cy + s * 2.05);
                         }
                     }
                 }
@@ -541,7 +548,9 @@
             play.appendChild(el);
             el.addEventListener('animationend', () => el.remove());
         }
-        function showResults(finished, isBest) {
+        let lastCard = null;
+        function showResults(finished, isBest, quiet) {
+            lastCard = () => showResults(finished, isBest, true);
             const s = mode === 'easy' ? 0 : Math.min(3, laps);
             $('#results-slot').innerHTML = `<div class="results" role="dialog" aria-label="${T('Results', 'Résultats')}">
                 <h2>${finished ? T('You played it!', `Tu l'as jouée${NBSP}!`) : T('Great playing!', `Bien joué${NBSP}!`)}</h2>
@@ -554,12 +563,14 @@
                 </div></div>`;
             $('#again').addEventListener('click', startRound);
             $('#songs-btn').addEventListener('click', openPick);
+            if (quiet) return;
             if (finished) say(`You played ${song.en}!`, `Tu as joué ${song.fr}${NBSP}!`);
             else if (isBest) { Kit.confetti(); say(`New best score! ${score}!`, `Nouveau record${NBSP}! ${score}${NBSP}!`); }
             else say(`${score} tiles!`, `${score} tuiles${NBSP}!`);
             $('#again').focus();
         }
-        Kit.onLeave(play, () => { running = false; cancelAnimationFrame(raf); held.clear(); });
+        window.addEventListener('pagehide', () => { if (running) record(); });
+        Kit.onLeave(play, () => { if (running) record(); running = false; cancelAnimationFrame(raf); held.clear(); });
 
         function openPick() {
             Kit.show(pick, { back: true });
@@ -583,7 +594,7 @@
         $('#song-name').addEventListener('click', openPick);
         window.addEventListener('resize', () => { if (!play.hidden) resize(); });
         document.addEventListener('visibilitychange', () => { last = performance.now(); });
-        Kit.onLang(() => { document.title = T(...titlePair); if (!pick.hidden) openPick(); if (!play.hidden) $('#song-name').textContent = T(song.en, song.fr); });
+        Kit.onLang(() => { document.title = T(...titlePair); if (!pick.hidden) openPick(); if (!play.hidden) { $('#song-name').textContent = T(song.en, song.fr); if ($('#results-slot').innerHTML && lastCard) lastCard(); } });
         mode = modeParam; cfg = MODES[mode]; song = SONGS[0];
         startRound();
     })();

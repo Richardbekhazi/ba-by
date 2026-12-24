@@ -642,6 +642,7 @@
             const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
             function note(i, dur) {
                 try {
+                    if (localStorage.getItem('baby-muted') === '1') return;
                     if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
                     if (audio.state === 'suspended') audio.resume();
                     const t = audio.currentTime;
@@ -707,6 +708,7 @@
                     card.prepend(b);
                 }
             }
+            BabyLang.apply();
             renderAgain();
             BabyLang.onChange(() => setTimeout(renderAgain));
 

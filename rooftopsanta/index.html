@@ -382,7 +382,8 @@
         }
         @media (orientation: landscape) and (max-height: 520px) {
             .overlay { padding-top: calc(var(--safe-top) + 4px); }
-            .card { gap: 8px; padding: 14px 20px; }
+            .card { gap: 6px; padding: 12px 20px; max-width: calc(100vw - 260px); }
+            .subtitle { display: none; }
             .hero-emoji, .tag, .how { display: none; }
             .title { font-size: 2.3rem; }
             .big-btn { padding: 10px 30px; font-size: 1.4rem; }
@@ -1326,7 +1327,7 @@
 
         // ---------- Audio ----------
         let audio = null, master, musicGain, sfxGain, musicTimer = null, musicStep = 0, musicTheme = null;
-        let soundOn = store.get('santaRunnerSound', 'on') !== 'off';
+        let soundOn = store.get('baby-muted', '0') !== '1'; // shared with every other game
         const MUSIC = {
             day: { tempo: 330, melody: [72, 76, 79, null, 76, 81, 79, null, 74, 77, 81, null, 79, 76, 72, null], bass: [48, 48, 53, 53], type: 'triangle' },
             night: { tempo: 470, melody: [69, null, 72, 76, null, 74, 72, null, 67, null, 71, 74, null, 72, 69, null], bass: [45, 41, 43, 40], type: 'sine' }
@@ -1407,7 +1408,7 @@
         function updateSoundBtn() { $('sound-btn').textContent = soundOn ? '🔊' : '🔇'; }
         function toggleSound() {
             soundOn = !soundOn;
-            store.set('santaRunnerSound', soundOn ? 'on' : 'off');
+            store.set('baby-muted', soundOn ? '0' : '1');
             initAudio();
             if (master) master.gain.setTargetAtTime(soundOn ? 0.75 : 0.0001, audio.currentTime, 0.03);
             if (soundOn && state === 'play') startMusic(); else stopMusic();
@@ -1463,6 +1464,7 @@
         function startGame() {
             initAudio();
             const cfg = MODES[mode];
+            bestBefore = bestScore;
             Object.assign(run, {
                 mode, speed: cfg.speed0, distance: 0, score: 0, gifts: 0,
                 lives: 3, maxLives: 3, invuln: 0, power: null, shield: false,
@@ -1478,9 +1480,14 @@
             startMusic('day');
         }
 
+        // Saved on every way out, not only when a run ends.
+        let bestBefore = 0;
+        function saveBest() { const s = Math.floor(run.score); if (s > bestScore) { bestScore = s; store.set('santa-best-score', String(s)); } }
+        window.addEventListener('pagehide', () => { if (state === 'play') saveBest(); });
         function pause() {
             if (state !== 'play') return;
             setState('paused');
+            saveBest();
             stopMusic();
             show('pause-overlay');
         }
@@ -1519,8 +1526,8 @@
             setState('over');
             sfx('over');
             const score = Math.floor(run.score);
-            const isBest = score > bestScore;
-            if (isBest) { bestScore = score; store.set('santa-best-score', String(bestScore)); }
+            const isBest = score > bestBefore;
+            saveBest();
             $('sum-gifts').textContent = run.gifts;
             $('sum-dist').textContent = `${Math.floor(run.distance)}m`;
             $('sum-score').textContent = fmt(score);
@@ -1622,10 +1629,9 @@
         }
 
         function endPower() {
-            const kind = run.power.kind;
             run.power = null;
             $('power').classList.remove('show');
-            if (kind === 'sleigh') {
+            if (P.flying) {
                 P.flying = false; P.jumping = true; P.vy = 0.05;
                 run.invuln = Math.max(run.invuln, 70);
             }
@@ -1979,11 +1985,11 @@
         let swipe = null;
         renderer.domElement.addEventListener('pointerdown', e => {
             initAudio();
-            if (state !== 'play' || e.pointerType === 'mouse') return;
-            swipe = { x: e.clientX, y: e.clientY, t: performance.now(), done: false };
+            if (state !== 'play' || e.pointerType === 'mouse' || swipe) return;
+            swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), done: false };
         });
         window.addEventListener('pointermove', e => {
-            if (!swipe || swipe.done) return;
+            if (!swipe || swipe.done || e.pointerId !== swipe.id) return;
             const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
             if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return;
             swipe.done = true;
@@ -1991,14 +1997,14 @@
             else act(dy < 0 ? 'up' : 'down');
         });
         window.addEventListener('pointerup', e => {
-            if (!swipe) return;
+            if (!swipe || e.pointerId !== swipe.id) return;
             if (!swipe.done && performance.now() - swipe.t < 350) {
                 const third = innerWidth / 3;
                 act(e.clientX < third ? 'left' : e.clientX > third * 2 ? 'right' : 'up');
             }
             swipe = null;
         });
-        window.addEventListener('pointercancel', () => { swipe = null; });
+        window.addEventListener('pointercancel', e => { if (swipe && e.pointerId === swipe.id) swipe = null; });
 
         $('play-btn').addEventListener('click', startGame);
         $('again-btn').addEventListener('click', startGame);

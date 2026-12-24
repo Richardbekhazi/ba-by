@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261210">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261224">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261210"></script>
+    <script src="/assets/js/kit.js?v=20261224"></script>
     <style>
         :root { --tint: #E4F6DF; }
         .habitat {
@@ -47,11 +47,12 @@
         .animal:nth-child(3n+1) .pic { animation-delay: -2.2s; }
         .animal .name { font-family: 'Fredoka One', system-ui, sans-serif; font-size: clamp(0.95rem, 3.4vw, 1.2rem); }
         .animal.playing { background: #fff; }
+        .animal .name { transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), color 0.2s; }
+        .animal.playing .name { transform: scale(1.22); color: var(--pink-d); }
         .animal.playing .pic { animation: jump 0.7s cubic-bezier(0.34,1.56,0.64,1) 2; }
         .animal.playing::after { content: '🔊'; position: absolute; top: 4px; right: 8px; font-size: 1.2rem; animation: kit-pop 0.4s; }
         @keyframes idle { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-3deg); } }
         @keyframes jump { 30% { transform: translateY(-26px) scale(1.15) rotate(-8deg); } 60% { transform: translateY(0) scale(1.05, 0.92); } }
-        .bubble { position: absolute; left: 50%; top: -18px; transform: translate(-50%, -100%); padding: 6px 14px; border-radius: 18px; background: #fff; white-space: nowrap; font-family: 'Fredoka One', system-ui, sans-serif; font-size: 1.2rem; box-shadow: 0 4px 0 rgba(61,53,81,0.15); animation: kit-pop 0.35s; z-index: 2; pointer-events: none; }
 
         .quiz-ear {
             width: clamp(140px, 36vw, 200px);
@@ -65,10 +66,22 @@
         .quiz-ear.listening { animation: kit-squish 0.6s infinite; }
         .quiz-ear:active { transform: translateY(8px); box-shadow: 0 1px 0 #DB7415; }
         .choices { width: 100%; max-width: 820px; display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 14px; }
-        .choices .animal { background: #fff; padding: 16px 6px 12px; }
+        .choices .animal { background: #fff; padding: 16px 6px 12px; justify-content: center; }
+        .choices .animal .pic { font-size: clamp(3.4rem, min(calc(54vw / var(--n, 2)), 17vh), 8.5rem); }
+        .choices .animal .name { font-size: clamp(1.05rem, 3.6vw, 1.6rem); }
         .choices .animal.dim { opacity: 0.35; }
         .choices .animal.right { box-shadow: 0 5px 0 var(--green-d), 0 0 0 5px var(--green); }
         @media (max-width: 560px) { .animals { grid-template-columns: repeat(3, 1fr); } .habitat { padding-top: 60px; border-radius: 26px; } }
+        /* Phone held sideways: use the width, not the height. */
+        @media (orientation: landscape) and (max-height: 520px) {
+            #quiz { display: grid; height: 100vh; height: 100dvh; grid-template: "hud choices" auto "ear choices" 1fr "say choices" auto / auto minmax(0, 1fr); align-items: center; justify-items: center; column-gap: 20px; }
+            #quiz .kit-hud { grid-area: hud; }
+            #quiz .kit-prompt { grid-area: say; padding: 10px 16px; }
+            .quiz-ear { grid-area: ear; width: 124px; font-size: 3.6rem; }
+            .choices { grid-area: choices; gap: 12px; }
+            .choices .animal { padding: 8px 6px; }
+            .choices .animal .pic { font-size: clamp(3rem, min(calc(36vw / var(--n, 2)), 21vh), 7rem); }
+        }
     </style>
 </head>
 <body>
@@ -107,7 +120,7 @@
                 decor: [['🌳', 2], ['🌻', 22], ['🏡', 48], ['🚜', 72], ['🌻', 92]],
                 animals: [A('Dog', 'Chien', 'dog', '🐶'), A('Cat', 'Chat', 'cat', '🐱'), A('Cow', 'Vache', 'cow', '🐮'), A('Pig', 'Cochon', 'pig', '🐷'), A('Sheep', 'Mouton', 'sheep', '🐑'),
                     A('Duck', 'Canard', 'duck', '🦆'), A('Chicken', 'Poule', 'chicken', '🐔'), A('Rooster', 'Coq', 'rooster', '🐓'), A('Horse', 'Cheval', 'horse', '🐎'), A('Turkey', 'Dinde', 'turkey', '🦃'),
-                    A('Rabbit', 'Lapin', 'rabbit', '🐰'), A('Frog', 'Grenouille', 'frog', '🐸'), A('Owl', 'Hibou', 'owl', '🦉'), A('Mouse', 'Rat', 'rat', '🐭'), A('Robin', 'Merle', 'robin', '🐦'),
+                    A('Rabbit', 'Lapin', 'rabbit', '🐰'), A('Frog', 'Grenouille', 'frog', '🐸'), A('Owl', 'Hibou', 'owl', '🦉'), A('Mouse', 'Souris', 'rat', '🐭'), A('Robin', 'Merle', 'robin', '🐦'),
                     A('Dove', 'Colombe', 'dove', '🕊️'), A('Bee', 'Abeille', 'bee', '🐝'), A('Guinea pig', 'Cochon d’Inde', 'guinea-pig', '🐹')] },
             wild: { name: ['The wild', 'La nature sauvage'], scene: 'linear-gradient(180deg, #FFB86B 0%, #FFE0A8 42%, #E8C46A 42.5%, #C9A24B 100%)', tint: '#FFEFD6',
                 decor: [['🌴', 2], ['🌵', 24], ['🌳', 48], ['🌾', 72], ['🌴', 92]],
@@ -122,6 +135,9 @@
                     A('Lizard', 'Lézard', 'lizard', '🦎'), A('Scorpion', 'Scorpion', 'scorpion', '🦂'), A('Crow', 'Corbeau', 'crow', '🐦‍⬛'), A('Falcon', 'Faucon', 'falcon', '🦅')] }
         };
         const nameOf = a => T(a.name, a.fr);
+        // French names with their article: la vache, le chien, l'éléphant.
+        const FEMININE = ['Antilope', 'Chauve-souris', 'Colombe', 'Dinde', 'Girafe', 'Grenouille', 'Loutre', 'Poule', 'Souris', 'Vache'];
+        const frThe = a => { const n = a.fr.toLowerCase(); return /^[aeiouyéèh]/.test(n) && !/^(yak|hibou|hérisson)/.test(n) ? `l'${n}` : (FEMININE.includes(a.fr) ? 'la ' : 'le ') + n; };
 
         // ---------- One sound at a time; speak the name if the recording can't load ----------
         let audio = null, playReq = 0;
@@ -166,15 +182,15 @@
             if (!btn) return;
             const a = WORLDS[btn.dataset.w].animals[Number(btn.dataset.i)];
             document.querySelectorAll('.animal.playing').forEach(b => b.classList.remove('playing'));
-            document.querySelectorAll('.bubble').forEach(b => b.remove());
             btn.classList.add('playing');
-            btn.insertAdjacentHTML('beforeend', `<span class="bubble">${nameOf(a)}</span>`);
             Kit.burstFrom(btn, ['#FFD54A', '#fff', '#FF6B8B'], 18, 0.8);
             sfx.pop();
+            stopSound();
+            const req = playReq;
             // Say the name, then play the real sound.
             say(a.name, a.fr);
-            Kit.later(() => playAnimal(a, () => btn.classList.remove('playing')), 750);
-            Kit.later(() => { btn.classList.remove('playing'); const b = btn.querySelector('.bubble'); if (b) b.remove(); }, 6000);
+            Kit.later(() => { if (req === playReq) playAnimal(a, () => btn.classList.remove('playing')); }, 750);
+            Kit.later(() => { if (req + 1 >= playReq) btn.classList.remove('playing'); }, 6000);
         });
         function openWorlds() {
             Kit.show(world, { back: false });
@@ -220,7 +236,7 @@
                 Kit.bounce(btn, 'wobble');
                 sfx.oops();
                 stopSound();
-                say(`That's the ${a.name.toLowerCase()}.`, `C'est ${nameOf(a).toLowerCase()}.`);
+                say(`That's the ${a.name.toLowerCase()}.`, `C'est ${frThe(a)}.`);
                 Kit.later(() => btn.classList.add('dim'), 300);
                 return;
             }
@@ -247,7 +263,9 @@
         $('#quiz-ear').addEventListener('click', () => { if (answer) listen(); });
         function openQuiz() { Kit.show(quiz, { back: false }); Kit.tint('#E2F1FF'); quizWon = 0; newQuiz(); }
 
+        Kit.onMute(v => { if (v) stopSound(); });
         Kit.onLang(() => {
+            if (!quiz.hidden) renderQuizHud();
             if (isQuiz) document.title = T('Guess the Animal', 'Qui fait ce bruit ?');
             if (!world.hidden) renderAllWorlds();
             if (!quiz.hidden) $('#choices').querySelectorAll('.animal').forEach(b => {

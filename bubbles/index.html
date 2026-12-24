@@ -645,7 +645,7 @@
 
             // ---------- Audio ----------
             let audio = null, master = null;
-            let muted = store.get('bubbles-muted', '0') === '1';
+            let muted = store.get('baby-muted', '0') === '1';
             const lastSound = {};
             const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 
@@ -707,7 +707,7 @@
 
             function setMuted(value) {
                 muted = value;
-                store.set('bubbles-muted', muted ? '1' : '0');
+                store.set('baby-muted', muted ? '1' : '0');
                 $('mute-btn').textContent = muted ? '🔇' : '🔊';
                 if (master) master.gain.value = muted ? 0 : 0.55;
             }
@@ -794,6 +794,7 @@
                 enemies = []; bullets = []; gems = []; particles = []; texts = []; orbiters = [];
                 spawnTimer = 30; combo = 0; comboTimer = 0; pendingLevelUps = 0;
                 $('boss-bar').classList.remove('show');
+                $('combo').classList.remove('show');
                 renderChips();
                 updateHud();
             }
@@ -1829,6 +1830,7 @@
 
             function gameOver() {
                 setState('over');
+                $('combo').classList.remove('show');
                 clearSave();
                 sound('over');
                 addShake(14);
@@ -1857,7 +1859,9 @@
             canvas.addEventListener('pointerdown', e => {
                 ensureAudio();
                 if (state !== 'play') return;
+                if (pointer.active && e.pointerType !== 'mouse') return; // a second finger or a palm changes nothing
                 const p = toWorld(e);
+                pointer.id = e.pointerId;
                 pointer.active = true;
                 pointer.type = e.pointerType;
                 if (e.pointerType === 'mouse') {
@@ -1876,14 +1880,14 @@
                 const p = toWorld(e);
                 if (e.pointerType === 'mouse') {
                     target.x = p.x; target.y = p.y;
-                } else if (pointer.active) {
+                } else if (pointer.active && e.pointerId === pointer.id) {
                     const gain = 1.35;
                     target.x = clamp(pointer.px + (p.x - pointer.startX) * gain, 0, W);
                     target.y = clamp(pointer.py + (p.y - pointer.startY) * gain, 0, H);
                 }
             });
 
-            const endPointer = () => { pointer.active = false; };
+            const endPointer = e => { if (e.pointerId === pointer.id) pointer.active = false; };
             canvas.addEventListener('pointerup', endPointer);
             canvas.addEventListener('pointercancel', endPointer);
 

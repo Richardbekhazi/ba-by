@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261210">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261224">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261210"></script>
+    <script src="/assets/js/kit.js?v=20261224"></script>
     <style>
         :root { --tint: #FFE3EC; }
 
@@ -47,7 +47,7 @@
         .first { color: var(--wc, var(--pink)); }
         .pic-card.met { box-shadow: 0 7px 0 var(--green-d), 0 0 0 4px var(--green); }
         .pic-card.met::after { content: '⭐'; position: absolute; top: -12px; right: -8px; font-size: 1.6rem; }
-        .strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 900px; }
+        .strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 1080px; }
         .strip button { width: 34px; height: 34px; border: 0; border-radius: 10px; padding: 0; background: #fff; color: var(--cd); font: 400 1.05rem/1 'Fredoka One', system-ui, sans-serif; box-shadow: 0 3px 0 var(--cd), inset 0 0 0 2px var(--c); }
         .strip button.seen { background: var(--c); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
         .strip button.now { background: var(--c); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
@@ -80,6 +80,7 @@
         /* Card size follows the screen: big on a computer, still fits a phone. */
         .cards { --card: max(130px, min(320px, calc((100vh - 430px) * 0.95))); }
         .cards.many { --card: max(110px, min(240px, calc((100vh - 480px) / 2))); }
+        .pic-img { width: 1.1em; height: 1.1em; display: block; }
         .pic-card.dim { opacity: 0.35; transform: scale(0.94); }
         .pic-card.right { box-shadow: 0 7px 0 var(--green-d), 0 0 0 5px var(--green); }
 
@@ -109,6 +110,7 @@
         .balloon {
             --c: #FF5A5F; --cd: #C9303A;
             position: absolute;
+            z-index: 1;
             bottom: -170px;
             width: clamp(90px, 13vw, 150px);
             aspect-ratio: 0.82;
@@ -137,6 +139,8 @@
         @keyframes rise { to { transform: translateY(calc(-1 * (var(--sky-h, 600px) + 260px))) rotate(var(--sway, 4deg)); } }
         @keyframes popped { to { scale: 1.6; opacity: 0; } }
 
+        /* With "reduce motion" on, balloons still have to rise: they are the game. */
+        @media (prefers-reduced-motion: reduce) { .balloon:not(.popped) { animation-duration: var(--t, 9s) !important; } }
         /* Wide screens have room: every picture in one row instead of stacking them. */
         @media (orientation: landscape) and (min-width: 900px) {
             .cards.many { grid-template-columns: repeat(var(--count, 4), minmax(0, var(--card))); --card: max(130px, min(210px, calc((100vh - 470px) * 0.95), calc((100vw - 120px) / var(--count, 4)))); }
@@ -149,6 +153,25 @@
         }
         /* Page turn (Meet the letters): the old page is a copy laid over the new one while it flips. */
         .turning-page { position: fixed !important; margin: 0 !important; z-index: 60; pointer-events: none; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        /* Phone held sideways: use the width, not the height. */
+        @media (orientation: landscape) and (max-height: 520px) {
+            #meet, #find { display: grid; height: 100vh; height: 100dvh; align-items: center; justify-items: center; column-gap: 18px; }
+            #meet { grid-template: "top cards" 1fr "say cards" auto "strip strip" auto / auto minmax(0, 1fr); }
+            #find { grid-template: "hud cards" auto "top cards" 1fr / 250px minmax(0, 1fr); }
+            .meet-top { grid-area: top; gap: 10px; }
+            #meet .kit-prompt { grid-area: say; }
+            #find .kit-hud { grid-area: hud; }
+            .find-top { grid-area: top; gap: 10px; }
+            #meet .cards, #find .cards { grid-area: cards; gap: 12px; }
+            .strip { grid-area: strip; flex-wrap: nowrap; gap: 3px; width: 100%; max-width: 900px; }
+            .strip button { flex: 1 1 0; min-width: 0; width: auto; height: 32px; font-size: 0.95rem; border-radius: 8px; }
+            .nav-btn { width: 56px; height: 56px; }
+            .big-block, .find-top .block { width: 118px; height: 118px; font-size: 4.6rem; }
+            #meet .cards { --card: min(210px, calc((100vh - 140px) * 0.9), 24vw); }
+            #find .cards { --card: min(220px, calc((100vh - 90px) * 0.9), calc((100vw - 330px) / var(--n, 3))); }
+            #find .cards.many { grid-template-columns: repeat(var(--n, 3), minmax(0, var(--card))); --card: min(150px, calc((100vh - 96px) / 2 * 0.93)); }
+            .pic-card { border-radius: 22px; padding: 6px 6px 8px; }
+        }
     </style>
 </head>
 <body>
@@ -196,6 +219,8 @@
         const { T, $, sfx, say } = Kit;
         const NBSP = ' ';
 
+        // No emoji exists for a xylophone, so it is a small drawing.
+        const XYLO = '<img class="pic-img" src="/sounds/icons/xylophone.svg" alt="">';
         // Words per language always start with their letter.
         const DATA = {
             en: [
@@ -208,7 +233,7 @@
                 { L:'G', items:[{e:'🍇',w:'Grapes'},{e:'🦒',w:'Giraffe'}] },
                 { L:'H', items:[{e:'🏠',w:'House'},{e:'❤️',w:'Heart'}] },
                 { L:'I', items:[{e:'🍦',w:'Ice cream'},{e:'🏝️',w:'Island'}] },
-                { L:'J', items:[{e:'🚙',w:'Jeep'},{e:'🧃',w:'Juice'}] },
+                { L:'J', items:[{e:'👖',w:'Jeans'},{e:'🧃',w:'Juice'}] },
                 { L:'K', items:[{e:'🔑',w:'Key'},{e:'🦘',w:'Kangaroo'}] },
                 { L:'L', items:[{e:'🦁',w:'Lion'},{e:'🍃',w:'Leaf'}] },
                 { L:'M', items:[{e:'🌙',w:'Moon'},{e:'🐒',w:'Monkey'}] },
@@ -222,7 +247,7 @@
                 { L:'U', items:[{e:'☂️',w:'Umbrella'},{e:'🦄',w:'Unicorn'}] },
                 { L:'V', items:[{e:'🎻',w:'Violin'},{e:'🌋',w:'Volcano'}] },
                 { L:'W', items:[{e:'🐳',w:'Whale'},{e:'🍉',w:'Watermelon'}] },
-                { L:'X', items:[{e:'🎵',w:'Xylophone'}] },
+                { L:'X', items:[{e:XYLO,w:'Xylophone'}] },
                 { L:'Y', items:[{e:'🪀',w:'Yo-yo'},{e:'🧶',w:'Yarn'}] },
                 { L:'Z', items:[{e:'🦓',w:'Zebra'},{e:'💤',w:'Zzz'}] }
             ],
@@ -250,7 +275,7 @@
                 { L:'U', items:[{e:'1️⃣',w:'Un',art:''},{e:'🏭',w:'Usine',art:"l'"}] },
                 { L:'V', items:[{e:'🚗',w:'Voiture',art:'la '},{e:'🐄',w:'Vache',art:'la '}] },
                 { L:'W', items:[{e:'🚃',w:'Wagon',art:'le '}] },
-                { L:'X', items:[{e:'🎵',w:'Xylophone',art:'le '}] },
+                { L:'X', items:[{e:XYLO,w:'Xylophone',art:'le '}] },
                 { L:'Y', items:[{e:'🥛',w:'Yaourt',art:'le '},{e:'🪀',w:'Yo-yo',art:'le '}] },
                 { L:'Z', items:[{e:'🦓',w:'Zèbre',art:'le '},{e:'0️⃣',w:'Zéro',art:'le '}] }
             ]
@@ -452,7 +477,7 @@
             Kit.burstFrom(card, colorOf(targetL), 26);
             Kit.flyTo(target.e, card.querySelector('.pic'), $('#find-friend'), {
                 size: 64, done: () => {
-                    $('#find-friend').textContent = target.e;
+                    $('#find-friend').innerHTML = target.e;
                     $('#find-friend').classList.add('show');
                     Kit.bounce($('#find-block'));
                     Kit.sfx.boing(noteOf(targetL));
@@ -502,7 +527,7 @@
             const free = Array.from({ length: lanes }, (_, i) => i).filter(i => !used.includes(i));
             const lane = Kit.pick(free.length ? free : [0]);
             b.dataset.lane = lane;
-            b.style.left = `calc(${(lane + 0.5) / lanes * 100}% - clamp(45px, 6.5vw, 75px))`;
+            b.style.left = `clamp(6px, calc(${(lane + 0.5) / lanes * 100}% - clamp(45px, 6.5vw, 75px)), calc(100% - clamp(90px, 13vw, 150px) - 6px))`;
             b.style.setProperty('--t', `${9 * (0.85 + Math.random() * 0.35)}s`);
             b.style.setProperty('--sway', `${(Math.random() - 0.5) * 16}deg`);
             b.addEventListener('animationend', event => { if (event.animationName === 'rise' || event.animationName === 'popped') b.remove(); });

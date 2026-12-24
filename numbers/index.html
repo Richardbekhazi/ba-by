@@ -99,6 +99,7 @@
         .home-btn { left: max(14px, env(safe-area-inset-left)); }
         .back-btn { left: calc(max(14px, env(safe-area-inset-left)) + 62px); }
         .back-btn[hidden] { display: none; }
+        .sound-btn { left: calc(max(14px, env(safe-area-inset-left)) + 62px); padding: 0; font-size: 24px; }
 
         /* 📄 SCREENS */
         .screen {
@@ -499,6 +500,7 @@
             justify-content: center;
             gap: 2px;
         }
+        .bowl button { min-width: 36px; min-height: 36px; }
         .bowl button {
             border: 0;
             background: transparent;
@@ -669,6 +671,7 @@
     <canvas id="particles"></canvas>
 
     <a href="/" class="round-btn home-btn" aria-label="Back to games" title="Back to games" data-fr-aria-label="Retour aux jeux" data-fr-title="Retour aux jeux"><svg class="nav-icon" width="42" height="42" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="23" fill="#FF7A45"/><path d="M2 26 A22 22 0 0 0 46 26 A23 20 0 0 1 2 26 Z" fill="#E85A28" opacity="0.55"/><path d="M24 12.5 L35.5 22 V33.5 a2.5 2.5 0 0 1 -2.5 2.5 H28 V29 a4 4 0 0 0 -8 0 V36 H15 a2.5 2.5 0 0 1 -2.5 -2.5 V22 Z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></a>
+    <button type="button" class="round-btn sound-btn" id="sound-btn"></button>
     <button type="button" class="round-btn back-btn" id="back-btn" hidden aria-label="Back to start" title="Back to start" data-fr-aria-label="Retour au début" data-fr-title="Retour au début"><svg class="nav-icon" width="42" height="42" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="23" fill="#3D9BF0"/><path d="M2 26 A22 22 0 0 0 46 26 A23 20 0 0 1 2 26 Z" fill="#2177C9" opacity="0.55"/><path d="M25 14 L15 24 L25 34 M16 24 H34" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
     <!-- START -->
@@ -809,8 +812,25 @@
         }
 
         // --- 🔊 SOUND ---
+        // One sound switch for the whole site (same setting as the other games).
+        let muted = false;
+        try { muted = localStorage.getItem('baby-muted') === '1'; } catch (e) { /* sound stays on */ }
+        const soundBtn = document.getElementById('sound-btn');
+        function paintSound() {
+            soundBtn.textContent = muted ? '🔇' : '🔊';
+            soundBtn.setAttribute('aria-label', muted ? lang.t('Turn sound on', 'Activer le son') : lang.t('Turn sound off', 'Couper le son'));
+        }
+        soundBtn.addEventListener('click', () => {
+            muted = !muted;
+            try { localStorage.setItem('baby-muted', muted ? '1' : '0'); } catch (e) { /* not saved */ }
+            if (muted) { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); if (numberAudio) { numberAudio.pause(); numberAudio = null; } }
+            paintSound();
+        });
+        lang.onChange(paintSound);
+        paintSound();
         let audioCtx = null;
         function note(freq, at = 0, dur = 0.3, vol = 0.18, type = 'sine') {
+            if (muted) return;
             try {
                 audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
                 if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -832,7 +852,7 @@
         const oopsSound = () => note(196, 0, 0.18, 0.14, 'triangle');
         const plink = i => note(523.25 * Math.pow(2, i / 7), 0, 0.18, 0.12, 'triangle');
 
-        const speak = (en, fr) => lang.speak(en, fr, { pitch: 1.2 });
+        const speak = (en, fr) => !muted && lang.speak(en, fr, { pitch: 1.2 });
 
         // Number voice: follows the site language, or Tagalog / Arabic / Ilokano chosen on the Play screen.
         const VOICES = [
@@ -854,6 +874,7 @@
         function sayNumber(n) {
             const v = voiceLang();
             if (numberAudio) { numberAudio.pause(); numberAudio = null; }
+            if (muted) return;
             if (v === 'ar' || v === 'ilo') {
                 if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                 numberAudio = new Audio(`sounds/${v}_${String(n).padStart(2, '0')}.mp3`);
@@ -1415,6 +1436,7 @@
         };
         const titlePair = NUM_TITLES[modeParam] || NUM_TITLES.feed;
         document.documentElement.dataset.titleFr = titlePair[1];
+        document.documentElement.dataset.titleEn = titlePair[0];
         document.title = lang.t(...titlePair);
         lang.onChange(() => { document.title = lang.t(...titlePair); });
         document.addEventListener('contextmenu', e => { if (!e.target.closest('input, textarea')) e.preventDefault(); });

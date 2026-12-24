@@ -379,7 +379,7 @@
         if (reduceMotion()) { if (opts.done) opts.done(); return; }
         const el = document.createElement('div');
         el.className = 'kit-flyer';
-        el.textContent = text;
+        if (text.startsWith('<img')) el.innerHTML = text; else el.textContent = text;
         el.style.fontSize = opts.size + 'px';
         el.style.left = fx0 + 'px';
         el.style.top = fy0 + 'px';

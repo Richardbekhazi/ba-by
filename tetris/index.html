@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/kit.css?v=20261210">
+    <link rel="stylesheet" href="/assets/css/kit.css?v=20261224">
     <script src="/assets/js/site-lang.js?v=20261028"></script>
-    <script src="/assets/js/kit.js?v=20261210"></script>
+    <script src="/assets/js/kit.js?v=20261224"></script>
     <style>
         :root { --tint: #E6E0FF; }
         .title-art { width: min(320px, 80vw); height: 120px; }
@@ -50,11 +50,22 @@
         .pad.down, .pad:active { transform: translateY(6px); box-shadow: 0 1px 0 var(--cd); }
         .pad.turn { --c: var(--purple); --cd: var(--purple-d); }
         .pad.drop { --c: var(--pink); --cd: var(--pink-d); }
-        @media (max-width: 720px), (max-aspect-ratio: 4/5) {
+        @media (max-width: 720px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
             .game-layout { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; grid-template-areas: "board board" "left right"; gap: 10px; }
             .side { flex-direction: row; justify-content: center; }
             .pad { width: clamp(72px, 13vw, 120px); height: clamp(72px, 13vw, 120px); font-size: clamp(32px, 5.5vw, 52px); }
             .next-box { display: none; }
+        }
+        /* Phone held sideways: use the width, not the height. */
+        @media (orientation: landscape) and (max-height: 520px) {
+            #game > .kit-hud { position: absolute; left: 16px; top: calc(var(--safe-top) + 60px); width: 176px; gap: 6px; }
+            .side.left { flex-direction: row; gap: 12px; }
+            .side.right { display: grid; grid-template-columns: auto auto; justify-items: center; gap: 12px; }
+            .next-box { grid-column: 1 / -1; padding: 6px 12px; font-size: 0.85rem; }
+            #next { width: 60px; height: 60px; }
+            .pad { width: 78px; height: 78px; }
+            .board-frame { padding: 6px; border-radius: 20px; }
+            #board { border-radius: 14px; }
         }
     </style>
 </head>
@@ -267,8 +278,8 @@
             cell = Math.max(16, Math.floor(Math.min((area.width - 24) / COLS, (area.height - 24) / ROWS, 60)));
             dpr = Math.min(window.devicePixelRatio || 1, 2);
             // Wide screens: pull the buttons in close to the board instead of leaving them at the far edges.
-            const wide = !matchMedia('(max-width: 720px), (max-aspect-ratio: 4/5)').matches;
-            $('.game-layout').style.maxWidth = wide ? (cell * COLS + 60 + 2 * 130) + 'px' : '';
+            const wide = !matchMedia('(max-width: 720px) and (orientation: portrait), (max-aspect-ratio: 4/5)').matches;
+            $('.game-layout').style.maxWidth = wide && innerHeight > 520 ? (cell * COLS + 60 + 2 * 130) + 'px' : '';
             board.style.width = cell * COLS + 'px';
             board.style.height = cell * ROWS + 'px';
             board.width = cell * COLS * dpr;
@@ -320,6 +331,8 @@
             const ox = (size - cells[0].length * s) / 2, oy = (size - cells.length * s) / 2;
             cells.forEach((row, r) => row.forEach((v, c) => { if (v) block(nextCtx, ox + c * s, oy + r * s, s, SHAPES[nextId].c, SHAPES[nextId].cd, 'awake'); }));
         }
+        let raf = 0;
+        function startLoop() { cancelAnimationFrame(raf); lastTime = 0; raf = requestAnimationFrame(loop); }
         function loop(now) {
             if (!running) return;
             const dt = Math.min(100, now - (lastTime || now));
@@ -330,7 +343,7 @@
                 else if (fallTimer >= LEVELS[level].speed) stepDown();
             }
             draw(now);
-            requestAnimationFrame(loop);
+            raf = requestAnimationFrame(loop);
         }
         function sparkle(c, r, color, n) {
             const rect = board.getBoundingClientRect();
@@ -344,19 +357,22 @@
         function slideTo(tx) { if (!piece || busy) return; let moved = false; while (piece.x < tx && move(1)) moved = true; while (piece.x > tx && move(-1)) moved = true; if (moved) Kit.tone(520, { dur: 0.06, vol: 0.06, type: 'triangle' }); }
         board.addEventListener('pointerdown', e => {
             e.preventDefault();
+            if (drag) return; // one finger at a time; a resting palm changes nothing
             try { board.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-            drag = { x: e.clientX, y: e.clientY, t: performance.now(), startX: piece ? piece.x : 0, moved: false, dropped: false };
+            drag = { x: e.clientX, y: e.clientY, t: performance.now(), startX: piece ? piece.x : 0, moved: false, dropped: false, piece, id: e.pointerId };
         });
         board.addEventListener('pointermove', e => {
             if (!piece || busy) return;
             if (!drag) { if (e.pointerType === 'mouse') { const w = piece.cells[0].length; slideTo(Math.max(0, Math.min(COLS - w, colUnder(e.clientX) - Math.floor((w - 1) / 2)))); } return; }
+            if (e.pointerId !== drag.id || drag.dropped) return;
+            // A new block arrived under the same finger: slide it from where it is.
+            if (drag.piece !== piece) { drag.piece = piece; drag.x = e.clientX; drag.y = e.clientY; drag.t = performance.now(); drag.startX = piece.x; return; }
             const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
             if (Math.abs(dx) > 10 || Math.abs(dy) > 10) drag.moved = true;
-            if (drag.dropped) return;
             if (dy > cell * 1.8 && dy > Math.abs(dx) * 1.4 && performance.now() - drag.t < 450) { drag.dropped = true; hardDrop(); return; }
             slideTo(drag.startX + Math.round(dx / (cell * 0.9)));
         });
-        const endDrag = e => { if (!drag) return; if (!drag.moved && !drag.dropped && performance.now() - drag.t < 400 && e.type === 'pointerup') turn(); drag = null; };
+        const endDrag = e => { if (!drag || e.pointerId !== drag.id) return; if (!drag.moved && !drag.dropped && performance.now() - drag.t < 400 && e.type === 'pointerup') turn(); drag = null; };
         board.addEventListener('pointerup', endDrag);
         board.addEventListener('pointercancel', endDrag);
         board.addEventListener('contextmenu', e => e.preventDefault());
@@ -405,8 +421,7 @@
             renderHud();
             spawn();
             running = true;
-            lastTime = 0;
-            requestAnimationFrame(loop);
+            startLoop();
             say(`Level ${level + 1}! Stack the blocks!`, `Niveau ${level + 1}${NBSP}! Empile les blocs${NBSP}!`);
         }
         Kit.onLeave(game, () => { running = false; piece = null; busy = false; });
@@ -419,7 +434,7 @@
         $('#level-badge').addEventListener('click', () => { sfx.pop(); openPick(); });
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) running = false;
-            else if (!game.hidden && !running) { running = true; lastTime = 0; requestAnimationFrame(loop); }
+            else if (!game.hidden && !running) { running = true; startLoop(); }
         });
         let rt = 0;
         window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!game.hidden) resize(); }, 80); });
